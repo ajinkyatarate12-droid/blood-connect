@@ -1,0 +1,57 @@
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="brand" style="color:#FFFFFF; margin-bottom:0.8rem;">
+          <span class="brand-mark" style="background:rgba(220,38,38,0.16); border-color:rgba(220,38,38,0.35);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.5C12 2.5 5.5 10.1 5.5 14.5C5.5 18.09 8.41 21 12 21C15.59 21 18.5 18.09 18.5 14.5C18.5 10.1 12 2.5 12 2.5Z" fill="#DC2626"/>
+              <path d="M7.5 14.8H9.5L10.7 12.2L12.3 17L13.5 13.7L14.3 14.8H16.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>Blood<span style="color:#EF4444;">Connect</span></span>
+        </div>
+        <p class="text-sm" style="color:#94A3B8; max-width:340px;">
+          {{ app_tagline }} A first-year Information Technology EDI project developed by a team of five students at VIT Pune.
+        </p>
+      </div>
+      <div>
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="{{ url_for('public.index') }}">Home</a></li>
+          <li><a href="{{ url_for('public.find_blood') }}">Find Blood</a></li>
+          <li><a href="{{ url_for('public.about') }}">About Us</a></li>
+          <li><a href="{{ url_for('public.contact') }}">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Portals</h4>
+        <ul>
+          <li><a href="{{ url_for('auth.register', role='donor') }}">Join as Donor</a></li>
+          <li><a href="{{ url_for('auth.register', role='blood_bank') }}">Blood Bank Application</a></li>
+          <li><a href="{{ url_for('auth.register', role='hospital') }}">Hospital Application</a></li>
+          <li><a href="{{ url_for('auth.login') }}">Portal Login</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Demo Helplines &amp; Info</h4>
+        <ul>
+          <li>National Blood Helpline: <strong style="color:#FFFFFF;">104</strong></li>
+          <li>Emergency Ambulance: <strong style="color:#FFFFFF;">108 / 112</strong></li>
+          <li>Project Email: bloodconnect.demo@example.com</li>
+          <li>VIT Pune, Bibwewadi, Pune</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-disclaimer">
+      <strong style="color:#F8FAFC;">Educational Prototype Disclaimer:</strong>
+      BloodConnect 2.0 is an academic software demonstration using synthetic data. Physical blood collection, infectious disease screening, cross-matching, storage, and distribution are carried out solely by licensed blood banks and qualified healthcare professionals. LifeCredits are strictly non-monetary appreciation tokens.
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; {{ current_year }} BloodConnect 2.0 — VIT Pune First-Year IT EDI Team.</span>
+      <span>Built with Python Flask, SQLite &amp; SQLAlchemy.</span>
+    </div>
+  </div>
+</footer>

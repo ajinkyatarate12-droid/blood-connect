@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Find Blood — BloodConnect{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:2.5rem;">
+  <div class="container">
+    <div class="mb-3">
+      <span class="eyebrow">Public Privacy-Safe Inventory Search</span>
+      <h1 style="font-size:2rem; color:var(--text-dark); margin-bottom:0.4rem;">Find Reported Blood Inventory</h1>
+      <p class="text-muted text-sm">Searches approved partner blood banks only. Individual donor contact information is never displayed publicly.</p>
+    </div>
+
+    <form method="GET" action="{{ url_for('public.find_blood') }}" class="filter-bar">
+      <div style="flex:1; min-width:160px;">
+        <label class="form-label" for="blood_group">Blood Group</label>
+        <select name="blood_group" id="blood_group" class="form-select" required>
+          <option value="">Select group</option>
+          {% for bg in blood_groups %}
+            <option value="{{ bg }}" {% if selected_group == bg %}selected{% endif %}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="flex:1.4; min-width:200px;">
+        <label class="form-label" for="component_type">Component (Optional)</label>
+        <select name="component_type" id="component_type" class="form-select">
+          <option value="">All Components</option>
+          {% for comp in component_types %}
+            <option value="{{ comp }}" {% if selected_component == comp %}selected{% endif %}>{{ comp }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="flex:1.1; min-width:160px;">
+        <label class="form-label" for="locality">Pune Locality</label>
+        <select name="locality" id="locality" class="form-select">
+          <option value="">All Localities</option>
+          {% for loc in localities %}
+            <option value="{{ loc }}" {% if selected_locality == loc %}selected{% endif %}>{{ loc }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="height:42px;">
+        <i data-lucide="search" width="16" height="16"></i> Search Inventory
+      </button>
+    </form>
+
+    {% if searched %}
+      <div class="mb-3">
+        <h2 class="text-dark mb-2" style="font-size:1.25rem;">
+          Results for <span class="blood-pill">{{ selected_group }}</span>
+          {% if selected_component %}<span class="text-muted text-sm">&bull; {{ selected_component }}</span>{% endif %}
+        </h2>
+
+        {% if results %}
+          <div class="grid-2">
+            {% for r in results %}
+              <div class="card card-hover">
+                <div class="flex-between mb-1">
+                  <span class="badge badge-green">Approved Blood Bank</span>
+                  <span class="blood-pill">{{ r.blood_group }}</span>
+                </div>
+                <h3 class="text-dark" style="font-size:1.08rem;">{{ r.blood_bank_name }}</h3>
+                <p class="text-sm text-muted">{{ r.locality }}, {{ r.city }} &bull; {{ r.component_type }}</p>
+                <div class="flex-between mt-2" style="padding-top:0.85rem; border-top:1px solid var(--border);">
+                  <div>
+                    <div class="fw-700 text-dark">{{ r.available_units }} unit(s) reported</div>
+                    <div class="text-xs text-muted">Updated {{ r.updated_at.strftime('%d %b %Y') if r.updated_at else 'N/A' }}</div>
+                  </div>
+                  <a href="{{ url_for('hospital.create_request', blood_group=r.blood_group, component_type=r.component_type, blood_bank_id=r.blood_bank_id, locality=r.locality) }}" class="btn btn-primary btn-sm">Request via Hospital Portal</a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="card empty-state">
+            <i data-lucide="alert-circle" width="32" height="32" class="text-red" style="margin:0 auto;"></i>
+            <h3>No Matching Inventory Reported</h3>
+            <p class="text-sm mb-2">Hospitals can log in to trigger <strong>Level 2 Smart Rule-Based Donor Ranking</strong> to notify opted-in donors.</p>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-sm">Hospital Portal Login</a>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="card mt-3">
+      <div class="flex-between mb-2">
+        <div>
+          <h2 class="text-dark" style="font-size:1.15rem;">Partner Blood Banks Map (Pune — Synthetic Locations)</h2>
+          <p class="text-xs text-muted">Powered by Leaflet.js &amp; OpenStreetMap</p>
+        </div>
+      </div>
+      <div id="banks-map" aria-label="Map of approved demonstration blood banks in Pune"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const mapEl = document.getElementById("banks-map");
+    if (!mapEl || !window.L) return;
+    const banks = {{ map_banks | tojson }};
+    const map = L.map("banks-map").setView([18.51, 73.85], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+    banks.forEach((b) => {
+      L.marker([b.lat, b.lon])
+        .addTo(map)
+        .bindPopup("<strong>" + b.name + "</strong><br>" + b.locality + ", Pune<br><small>" + b.address + "</small>");
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Institution Approvals — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>Institutional Approvals</h1>
+        <p>Approve, reject, or suspend blood bank and hospital applications.</p>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <h2 class="text-dark mb-2" style="font-size:1.1rem;">Blood Banks ({{ blood_banks|length }})</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Institution</th><th>Reference</th><th>Locality</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for b in blood_banks %}
+              <tr>
+                <td>
+                  <strong class="text-dark text-sm">{{ b.institution_name }}</strong>
+                  <div class="text-xs text-muted">{{ b.user.email }}</div>
+                </td>
+                <td class="text-xs">{{ b.registration_reference }}</td>
+                <td class="text-sm">{{ b.locality }}, {{ b.city }}</td>
+                <td><span class="badge {% if b.verification_status == 'approved' %}badge-green{% elif b.verification_status == 'pending' %}badge-amber{% else %}badge-red{% endif %}">{{ b.verification_status | title }}</span></td>
+                <td>
+                  <div class="flex-gap">
+                    {% if b.verification_status != 'approved' %}
+                      <form method="POST" action="{{ url_for('admin.institutions') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="inst_type" value="blood_bank">
+                        <input type="hidden" name="inst_id" value="{{ b.id }}">
+                        <input type="hidden" name="action" value="approve">
+                        <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                      </form>
+                    {% endif %}
+                    {% if b.verification_status == 'pending' %}
+                      <form method="POST" action="{{ url_for('admin.institutions') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="inst_type" value="blood_bank">
+                        <input type="hidden" name="inst_id" value="{{ b.id }}">
+                        <input type="hidden" name="action" value="reject">
+                        <button type="submit" class="btn btn-danger-outline btn-sm">Reject</button>
+                      </form>
+                    {% elif b.verification_status == 'approved' %}
+                      <form method="POST" action="{{ url_for('admin.institutions') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="inst_type" value="blood_bank">
+                        <input type="hidden" name="inst_id" value="{{ b.id }}">
+                        <input type="hidden" name="action" value="suspend">
+                        <button type="submit" class="btn btn-outline btn-sm">Suspend</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="text-dark mb-2" style="font-size:1.1rem;">Hospitals ({{ hospitals|length }})</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Hospital</th><th>Reference</th><th>Locality</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for h in hospitals %}
+              <tr>
+                <td>
+                  <strong class="text-dark text-sm">{{ h.hospital_name }}</strong>
+                  <div class="text-xs text-muted">{{ h.user.email }}</div>
+                </td>
+                <td class="text-xs">{{ h.registration_reference }}</td>
+                <td class="text-sm">{{ h.locality }}, {{ h.city }}</td>
+                <td><span class="badge {% if h.verification_status == 'approved' %}badge-green{% elif h.verification_status == 'pending' %}badge-amber{% else %}badge-red{% endif %}">{{ h.verification_status | title }}</span></td>
+                <td>
+                  <div class="flex-gap">
+                    {% if h.verification_status != 'approved' %}
+                      <form method="POST" action="{{ url_for('admin.institutions') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="inst_type" value="hospital">
+                        <input type="hidden" name="inst_id" value="{{ h.id }}">
+                        <input type="hidden" name="action" value="approve">
+                        <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                      </form>
+                    {% endif %}
+                    {% if h.verification_status == 'pending' %}
+                      <form method="POST" action="{{ url_for('admin.institutions') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="inst_type" value="hospital">
+                        <input type="hidden" name="inst_id" value="{{ h.id }}">
+                        <input type="hidden" name="action" value="reject">
+                        <button type="submit" class="btn btn-danger-outline btn-sm">Reject</button>
+                      </form>
+                    {% elif h.verification_status == 'approved' %}
+                      <form method="POST" action="{{ url_for('admin.institutions') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="inst_type" value="hospital">
+                        <input type="hidden" name="inst_id" value="{{ h.id }}">
+                        <input type="hidden" name="action" value="suspend">
+                        <button type="submit" class="btn btn-outline btn-sm">Suspend</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

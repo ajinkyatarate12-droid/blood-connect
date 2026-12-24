@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}BloodConnect — Smart Blood Inventory &amp; Donor Management System{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="demo-strip">
+    <span class="demo-pill">Educational Prototype</span>
+    <strong>Synthetic Demonstration Data Only</strong> — Physical blood collection, testing, storage &amp; distribution are handled exclusively by licensed blood banks.
+  </div>
+
+  {% include "components/navbar.html" %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="toast-container" aria-live="polite" aria-atomic="true">
+        {% for category, message in messages %}
+          <div class="toast toast-{{ category }}" role="alert">
+            <span>{{ message }}</span>
+            <button type="button" class="toast-close" aria-label="Dismiss message">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main id="main-content" style="flex:1; display:flex; flex-direction:column;">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "components/footer.html" %}
+
+  <!-- Reusable Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+      <h3 id="confirmModalTitle">Confirm Action</h3>
+      <p id="confirmModalMsg" class="text-sm text-muted mb-3">Are you sure you want to continue?</p>
+      <div class="flex-gap" style="justify-content:flex-end;">
+        <button type="button" id="confirmModalCancel" class="btn btn-outline btn-sm">Cancel</button>
+        <button type="button" id="confirmModalOk" class="btn btn-primary btn-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/notifications.js') }}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

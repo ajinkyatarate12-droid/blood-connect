@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Hospital Requests — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>Hospital Blood Requests</h1>
+        <p>Review, approve, reserve inventory safely, fulfill, or release reservations on cancellation.</p>
+      </div>
+      <form method="GET" action="{{ url_for('blood_bank.requests_list') }}" class="flex-gap">
+        <select name="status" class="form-select" style="width:auto;" onchange="this.form.submit()">
+          <option value="">All Statuses</option>
+          {% for st in ['Pending','Under Review','Approved','Reserved','Fulfilled','Rejected','Cancelled'] %}
+            <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:1rem;">
+      {% for r in requests_list %}
+        {% set stock_here = available_map.get((r.blood_group, r.component_type), 0) %}
+        <div class="card">
+          <div class="flex-between mb-1">
+            <div class="flex-gap">
+              <span class="blood-pill">{{ r.blood_group }}</span>
+              <strong class="text-dark">{{ r.request_reference }}</strong>
+              <span class="badge {% if r.urgency == 'emergency' %}badge-red{% elif r.urgency == 'urgent' %}badge-amber{% else %}badge-blue{% endif %}">{{ r.urgency | title }}</span>
+              <span class="badge badge-slate">{{ r.level_used | upper }}</span>
+            </div>
+            <span class="badge {% if r.status == 'Fulfilled' %}badge-green{% elif r.status == 'Reserved' %}badge-blue{% elif r.status in ('Rejected','Cancelled') %}badge-red{% else %}badge-amber{% endif %}">{{ r.status }}</span>
+          </div>
+
+          <div class="text-sm text-muted">
+            <strong>{{ r.hospital.hospital_name if r.hospital else 'Hospital' }}</strong> &bull;
+            {{ r.units_required }} unit(s) of {{ r.component_type }} &bull;
+            Required: {{ r.required_date.strftime('%d %b %Y') }} &bull;
+            Stock at your bank: <strong class="text-dark">{{ stock_here }}</strong> unit(s)
+          </div>
+          {% if r.notes %}<p class="text-xs text-muted mt-1">{{ r.notes }}</p>{% endif %}
+
+          {% set willing_count = r.donor_responses.filter_by(response_status='willing').count() %}
+          {% if willing_count > 0 %}
+            <div class="mt-1">
+              <span class="badge badge-green">{{ willing_count }} opted-in donor(s) expressed willingness to be screened</span>
+            </div>
+          {% endif %}
+
+          {% if r.status not in ('Fulfilled', 'Rejected', 'Cancelled') %}
+            <div class="flex-gap mt-2" style="padding-top:0.85rem; border-top:1px solid var(--border);">
+              {% if r.status == 'Pending' %}
+                <form method="POST" action="{{ url_for('blood_bank.requests_list') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="request_id" value="{{ r.id }}">
+                  <input type="hidden" name="action" value="under_review">
+                  <button type="submit" class="btn btn-outline btn-sm">Mark Under Review</button>
+                </form>
+              {% endif %}
+              {% if r.status in ('Pending', 'Under Review') %}
+                <form method="POST" action="{{ url_for('blood_bank.requests_list') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="request_id" value="{{ r.id }}">
+                  <input type="hidden" name="action" value="approve">
+                  <button type="submit" class="btn btn-outline btn-sm">Approve</button>
+                </form>
+              {% endif %}
+              {% if r.status in ('Pending', 'Under Review', 'Approved') %}
+                <form method="POST" action="{{ url_for('blood_bank.requests_list') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="request_id" value="{{ r.id }}">
+                  <input type="hidden" name="action" value="reserve">
+                  <button type="submit" class="btn btn-primary btn-sm">Reserve {{ r.units_required }} Unit(s)</button>
+                </form>
+              {% endif %}
+              {% if r.status == 'Reserved' %}
+                <form method="POST" action="{{ url_for('blood_bank.requests_list') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="request_id" value="{{ r.id }}">
+                  <input type="hidden" name="action" value="fulfill">
+                  <button type="submit" class="btn btn-success btn-sm">Mark Fulfilled</button>
+                </form>
+              {% endif %}
+              <form method="POST" action="{{ url_for('blood_bank.requests_list') }}" data-confirm="Reject this request and release any reserved stock?" data-confirm-title="Reject Request">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="request_id" value="{{ r.id }}">
+                <input type="hidden" name="action" value="reject">
+                <button type="submit" class="btn btn-danger-outline btn-sm">Reject</button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="card empty-state">
+          <i data-lucide="inbox" width="32" height="32" style="margin:0 auto;"></i>
+          <h3>No Requests Found</h3>
+          <p class="text-sm">Incoming hospital requests will appear here.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

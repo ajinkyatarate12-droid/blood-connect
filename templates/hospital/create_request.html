@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Create Blood Request — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>Create Blood Request</h1>
+        <p>Submitting automatically runs Level 1 inventory matching, or notifies opted-in Level 2 donors if stock is unavailable.</p>
+      </div>
+    </div>
+
+    <div class="card" style="max-width:780px;">
+      <div class="callout callout-amber">
+        <i data-lucide="lock" width="18" height="18" style="flex-shrink:0;"></i>
+        <div class="text-xs">Do <strong>not</strong> enter real patient names or medical records. Use a synthetic patient reference (e.g. <code>PT-DEMO-205</code>).</div>
+      </div>
+
+      <form method="POST" action="{{ url_for('hospital.create_request') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="blood_group">Required Blood Group</label>
+            <select id="blood_group" name="blood_group" class="form-select" required>
+              <option value="">Select blood group</option>
+              {% for bg in blood_groups %}
+                <option value="{{ bg }}" {% if prefill.get('blood_group') == bg %}selected{% endif %}>{{ bg }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="component_type">Component Type</label>
+            <select id="component_type" name="component_type" class="form-select" required>
+              {% for comp in component_types %}
+                <option value="{{ comp }}" {% if prefill.get('component_type') == comp %}selected{% endif %}>{{ comp }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="units_required">Units Required</label>
+            <input type="number" id="units_required" name="units_required" min="1" max="50" value="{{ prefill.get('units_required', '2') }}" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="urgency">Urgency Level</label>
+            <select id="urgency" name="urgency" class="form-select" required>
+              {% for u in urgency_levels %}
+                <option value="{{ u }}" {% if prefill.get('urgency', 'urgent') == u %}selected{% endif %}>{{ u | title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="required_date">Required Date</label>
+            <input type="date" id="required_date" name="required_date" value="{{ prefill.get('required_date', default_date) }}" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="patient_reference">Synthetic Patient Reference</label>
+            <input type="text" id="patient_reference" name="patient_reference" placeholder="PT-DEMO-205" value="{{ prefill.get('patient_reference', '') }}" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="locality">Locality</label>
+            <select id="locality" name="locality" class="form-select" required>
+              {% for loc in localities %}
+                <option value="{{ loc }}" {% if prefill.get('locality', hospital.locality) == loc %}selected{% endif %}>{{ loc }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="blood_bank_id">Preferred Blood Bank (Optional)</label>
+            <select id="blood_bank_id" name="blood_bank_id" class="form-select">
+              <option value="">Auto-assign via Level 1 Search</option>
+              {% for b in approved_banks %}
+                <option value="{{ b.id }}" {% if prefill.get('blood_bank_id') | string == b.id | string %}selected{% endif %}>{{ b.institution_name }} ({{ b.locality }})</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <input type="hidden" name="city" value="{{ hospital.city }}">
+
+        <div class="form-group">
+          <label class="form-label" for="notes">Non-Identifying Notes</label>
+          <textarea id="notes" name="notes" rows="3" class="form-control" placeholder="Optional coordination notes (do not include personal health information)...">{{ prefill.get('notes', '') }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg">Submit Blood Request</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

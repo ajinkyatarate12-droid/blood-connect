@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Blood Bank Dashboard — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>{{ bank.institution_name }}</h1>
+        <p>{{ bank.locality }}, {{ bank.city }} &bull; Ref: {{ bank.registration_reference }}</p>
+      </div>
+      <div class="flex-gap">
+        <a href="{{ url_for('blood_bank.inventory') }}" class="btn btn-outline btn-sm">Manage Inventory</a>
+        <a href="{{ url_for('blood_bank.donations') }}" class="btn btn-primary btn-sm">Verify Donation</a>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Available Units</div>
+          <div class="kpi-value text-red">{{ total_units }}</div>
+        </div>
+        <div class="kpi-icon"><i data-lucide="droplets" width="22" height="22"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Pending Requests</div>
+          <div class="kpi-value">{{ pending_count }}</div>
+        </div>
+        <div class="kpi-icon kpi-icon-amber"><i data-lucide="clock" width="22" height="22"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Approved / Reserved</div>
+          <div class="kpi-value">{{ approved_count }}</div>
+        </div>
+        <div class="kpi-icon kpi-icon-blue"><i data-lucide="bookmark-check" width="22" height="22"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Verified Donations</div>
+          <div class="kpi-value">{{ verified_donations_count }}</div>
+        </div>
+        <div class="kpi-icon kpi-icon-green"><i data-lucide="badge-check" width="22" height="22"></i></div>
+      </div>
+    </div>
+
+    <!-- Blood group-wise inventory -->
+    <div class="card mb-3">
+      <h2 class="text-dark mb-2" style="font-size:1.05rem;">Blood Group-Wise Reported Stock</h2>
+      <div class="grid-4">
+        {% for bg, units in group_summary.items() %}
+          <div style="border:1px solid var(--border); border-radius:12px; padding:0.9rem; display:flex; align-items:center; justify-content:space-between;">
+            <span class="blood-pill">{{ bg }}</span>
+            <span class="fw-700 text-dark">{{ units }} units</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Alerts -->
+      <div class="card">
+        <h2 class="text-dark mb-2" style="font-size:1.05rem;">Inventory Alerts ({{ alerts | length }})</h2>
+        {% if alerts %}
+          <div style="display:flex; flex-direction:column; gap:0.6rem;">
+            {% for a in alerts %}
+              <div style="padding:0.75rem; border:1px solid var(--red-border); background:var(--light-red); border-radius:10px;" class="flex-between">
+                <div>
+                  <strong class="text-dark text-sm">{{ a.blood_group }} &bull; {{ a.component_type }}</strong>
+                  <div class="text-xs text-muted">{{ a.inventory_code }} &bull; {{ a.available_units }} units &bull; Exp: {{ a.expiry_date.strftime('%d %b %Y') }}</div>
+                </div>
+                <span class="badge badge-red">{{ a.status.replace('_', ' ') | title }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-sm text-muted">No low-stock or near-expiry alerts right now.</p>
+        {% endif %}
+      </div>
+
+      <!-- Recent Requests -->
+      <div class="card">
+        <div class="flex-between mb-2">
+          <h2 class="text-dark" style="font-size:1.05rem;">Recent Hospital Requests</h2>
+          <a href="{{ url_for('blood_bank.requests_list') }}" class="text-xs fw-600 text-red">Manage All &rarr;</a>
+        </div>
+        {% if recent_requests %}
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Ref</th><th>Group</th><th>Units</th><th>Status</th></tr></thead>
+              <tbody>
+                {% for r in recent_requests %}
+                  <tr>
+                    <td class="text-xs fw-600 text-dark">{{ r.request_reference }}</td>
+                    <td><span class="blood-pill">{{ r.blood_group }}</span></td>
+                    <td>{{ r.units_required }}</td>
+                    <td><span class="badge badge-slate">{{ r.status }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-sm text-muted">No hospital requests yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

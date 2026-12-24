@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Inventory Management — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>Blood Inventory Management</h1>
+        <p>Add and update professionally approved demonstration stock records. Negative stock is strictly prevented.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-amber">
+      <i data-lucide="shield-alert" width="18" height="18" style="flex-shrink:0;"></i>
+      <div class="text-xs">Donation verification and inventory addition are separate operations. BloodConnect does not calculate clinical storage requirements or decide medical suitability—only licensed blood bank staff enter expiry dates and approve inventory.</div>
+    </div>
+
+    <!-- Add Inventory Record Form -->
+    <div class="card mb-3">
+      <h2 class="text-dark mb-2" style="font-size:1.08rem;">Add New Inventory Record</h2>
+      <form method="POST" action="{{ url_for('blood_bank.inventory') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="add">
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label" for="add_bg">Blood Group</label>
+            <select id="add_bg" name="blood_group" class="form-select" required>
+              {% for bg in blood_groups %}<option value="{{ bg }}">{{ bg }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add_comp">Component Type</label>
+            <select id="add_comp" name="component_type" class="form-select" required>
+              {% for comp in component_types %}<option value="{{ comp }}">{{ comp }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add_units">Available Units</label>
+            <input type="number" id="add_units" name="available_units" min="0" value="5" class="form-control" required>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label" for="add_col">Recorded Collection Date</label>
+            <input type="date" id="add_col" name="collection_date" value="{{ today.isoformat() }}" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add_exp">Staff-Entered Expiry Date</label>
+            <input type="date" id="add_exp" name="expiry_date" class="form-control" required>
+          </div>
+          <div class="form-group" style="display:flex; align-items:flex-end;">
+            <button type="submit" class="btn btn-primary btn-block">+ Add Inventory Record</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Search & Filter Toolbar -->
+    <form method="GET" action="{{ url_for('blood_bank.inventory') }}" class="filter-bar">
+      <div style="flex:1.4; min-width:180px;">
+        <label class="form-label" for="q">Search</label>
+        <input type="text" id="q" name="q" value="{{ search_q }}" placeholder="ID, group, component..." class="form-control">
+      </div>
+      <div style="min-width:140px;">
+        <label class="form-label" for="filter_bg">Blood Group</label>
+        <select id="filter_bg" name="blood_group" class="form-select">
+          <option value="">All Groups</option>
+          {% for bg in blood_groups %}<option value="{{ bg }}" {% if filter_bg == bg %}selected{% endif %}>{{ bg }}</option>{% endfor %}
+        </select>
+      </div>
+      <div style="min-width:190px;">
+        <label class="form-label" for="filter_comp">Component</label>
+        <select id="filter_comp" name="component_type" class="form-select">
+          <option value="">All Components</option>
+          {% for comp in component_types %}<option value="{{ comp }}" {% if filter_comp == comp %}selected{% endif %}>{{ comp }}</option>{% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-outline" style="height:42px;">Filter</button>
+    </form>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Group</th>
+              <th>Component</th>
+              <th>Available</th>
+              <th>Reserved</th>
+              <th>Expiry (Staff)</th>
+              <th>Status</th>
+              <th>Update Stock</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td class="text-xs fw-600 text-dark">{{ item.inventory_code }}</td>
+                <td><span class="blood-pill">{{ item.blood_group }}</span></td>
+                <td class="text-sm">{{ item.component_type }}</td>
+                <td class="fw-700 text-dark">{{ item.available_units }}</td>
+                <td class="text-muted">{{ item.reserved_units }}</td>
+                <td class="text-xs">{{ item.expiry_date.strftime('%d %b %Y') }}</td>
+                <td>
+                  <span class="badge {% if item.status == 'available' %}badge-green{% elif item.status == 'low_stock' %}badge-amber{% elif item.status in ('unavailable', 'expired', 'depleted') %}badge-red{% else %}badge-slate{% endif %}">
+                    {{ item.status.replace('_', ' ') | title }}
+                  </span>
+                </td>
+                <td>
+                  <div class="flex-gap">
+                    <form method="POST" action="{{ url_for('blood_bank.inventory') }}" class="flex-gap" style="flex-wrap:nowrap;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="action" value="update">
+                      <input type="hidden" name="inventory_id" value="{{ item.id }}">
+                      <input type="number" name="available_units" min="0" value="{{ item.available_units }}" class="form-control" style="width:74px; padding:0.35rem 0.5rem;" aria-label="Units for {{ item.inventory_code }}">
+                      <button type="submit" class="btn btn-outline btn-sm">Save</button>
+                    </form>
+                    {% if item.status != 'unavailable' %}
+                      <form method="POST" action="{{ url_for('blood_bank.inventory') }}" data-confirm="Mark {{ item.inventory_code }} as unavailable?" data-confirm-title="Mark Unavailable">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="mark_unavailable">
+                        <input type="hidden" name="inventory_id" value="{{ item.id }}">
+                        <button type="submit" class="btn btn-danger-outline btn-sm">Disable</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="8" class="text-center text-muted" style="padding:2rem;">No inventory records match your filter.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

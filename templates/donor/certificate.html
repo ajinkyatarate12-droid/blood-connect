@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LifeCredits Appreciation Certificate — {{ tx.certificate_code }}</title>
+  <style>
+    body { font-family: "Inter", -apple-system, sans-serif; background: #f8fafc; margin: 0; padding: 2rem; color: #111827; }
+    .cert { max-width: 780px; margin: 0 auto; background: #fff; border: 8px double #dc2626; border-radius: 16px; padding: 3rem; text-align: center; box-shadow: 0 20px 44px rgba(17,24,39,0.09); }
+    .eyebrow { color: #dc2626; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; }
+    h1 { font-size: 2.1rem; margin: 0.6rem 0 1.2rem; color: #111827; }
+    .name { font-size: 1.9rem; font-weight: 800; color: #991b1b; border-bottom: 2px solid #fecaca; display: inline-block; padding: 0.25rem 1.5rem; margin: 0.6rem 0; }
+    .meta { margin-top: 2rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; border-top: 1px solid #e2e8f0; padding-top: 1.25rem; font-size: 0.85rem; }
+    .label { color: #64748b; font-size: 0.72rem; text-transform: uppercase; font-weight: 700; }
+    .note { margin-top: 1.75rem; font-size: 0.76rem; color: #64748b; background: #fef2f2; padding: 0.75rem 1rem; border-radius: 8px; }
+    .print-btn { margin-top: 1.5rem; padding: 0.65rem 1.4rem; background: #dc2626; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    @media print { .print-btn { display: none; } body { background: #fff; padding: 0; } .cert { box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <div class="cert">
+    <div class="eyebrow">BloodConnect 2.0 &bull; Non-Monetary Recognition</div>
+    <h1>Certificate of Appreciation</h1>
+    <p>This certificate gratefully recognizes</p>
+    <div class="name">{{ user.full_name }}</div>
+    <p style="max-width:560px; margin:1rem auto; line-height:1.65;">
+      for completing a voluntary demonstration blood donation verified by
+      <strong>{{ blood_bank.institution_name if blood_bank else 'Partner Blood Bank' }}</strong>
+      on <strong>{{ donation.donation_date.strftime('%d %B %Y') if donation else tx.created_at.strftime('%d %B %Y') }}</strong>.
+      In recognition, <strong>{{ tx.credits }} non-monetary LifeCredits</strong> have been recorded.
+    </p>
+    <div class="meta">
+      <div><div class="label">Donation Ref</div><div><strong>{{ donation.donation_reference if donation else 'N/A' }}</strong></div></div>
+      <div><div class="label">Certificate Code</div><div><strong>{{ tx.certificate_code }}</strong></div></div>
+      <div><div class="label">Blood Group</div><div><strong>{{ donor.blood_group }}</strong></div></div>
+    </div>
+    <div class="note">
+      Educational Software Prototype (VIT Pune FY IT EDI Project) — Synthetic demonstration data.
+      LifeCredits hold zero monetary value and cannot be redeemed for cash, vouchers, or guaranteed blood supply.
+    </div>
+    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+</body>
+</html>

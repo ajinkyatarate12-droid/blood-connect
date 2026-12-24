@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Profile &amp; Availability — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>Donor Profile &amp; Availability</h1>
+        <p>Manage your contact preferences, locality, and availability confirmation.</p>
+      </div>
+    </div>
+
+    <div class="card" style="max-width:760px;">
+      <form method="POST" action="{{ url_for('donor.profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="profile">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="full_name">Full Name</label>
+            <input type="text" id="full_name" name="full_name" class="form-control" value="{{ current_user.full_name }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address (Private)</label>
+            <input type="email" id="email" class="form-control" value="{{ current_user.email }}" disabled>
+            <div class="form-help">Your email is never shown publicly or to other donors.</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="blood_group">Blood Group</label>
+            <select id="blood_group" name="blood_group" class="form-select" required>
+              {% for bg in blood_groups %}
+                <option value="{{ bg }}" {% if profile.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="city">City</label>
+            <input type="text" id="city" name="city" class="form-control" value="{{ profile.city }}" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="locality">Locality</label>
+            <select id="locality" name="locality" class="form-select" required>
+              {% for loc in localities %}
+                <option value="{{ loc }}" {% if profile.locality == loc %}selected{% endif %}>{{ loc }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contact_preference">Contact Preference</label>
+            <select id="contact_preference" name="contact_preference" class="form-select">
+              <option value="in_app" {% if profile.contact_preference == 'in_app' %}selected{% endif %}>In-App Notifications Only</option>
+              <option value="email_future" {% if profile.contact_preference == 'email_future' %}selected{% endif %}>In-App + Future Email Alerts</option>
+              <option value="no_contact" {% if profile.contact_preference == 'no_contact' %}selected{% endif %}>Do Not Contact</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="availability_status">Availability Status</label>
+          <select id="availability_status" name="availability_status" class="form-select">
+            {% for key, label in availability_labels.items() %}
+              <option value="{{ key }}" {% if profile.availability_status == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <div class="form-help">Last confirmed: {{ profile.availability_updated_at.strftime('%d %b %Y, %I:%M %p') if profile.availability_updated_at else 'Never' }} UTC</div>
+        </div>
+
+        <div class="checkbox-row mb-3">
+          <input type="checkbox" id="notification_consent" name="notification_consent" {% if profile.notification_consent %}checked{% endif %}>
+          <label for="notification_consent">Allow BloodConnect to notify me in-app about verified blood requests matching my blood group.</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Profile &amp; Confirm Availability</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

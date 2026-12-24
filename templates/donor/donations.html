@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Donation History — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>Donation History</h1>
+        <p>Only authorized partner blood banks can verify completed donations.</p>
+      </div>
+      <a href="{{ url_for('donor.lifecredits') }}" class="btn btn-primary btn-sm">Open LifeCredits Wallet</a>
+    </div>
+
+    <div class="card">
+      {% if donations %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Donation Ref ID</th>
+                <th>Date</th>
+                <th>Partner Blood Bank</th>
+                <th>Verification Status</th>
+                <th>LifeCredits Issued</th>
+                <th>Certificate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in donations %}
+                <tr>
+                  <td class="fw-600 text-dark">{{ d.donation_reference }}</td>
+                  <td>{{ d.donation_date.strftime('%d %b %Y') }}</td>
+                  <td>{{ d.blood_bank.institution_name if d.blood_bank else 'Partner Blood Bank' }}</td>
+                  <td>
+                    <span class="badge {% if d.verification_status == 'verified' %}badge-green{% elif d.verification_status == 'rejected' %}badge-red{% else %}badge-amber{% endif %}">
+                      {{ d.verification_status | title }}
+                    </span>
+                  </td>
+                  <td>
+                    {% if d.credit_transaction %}
+                      <span class="fw-700 text-green">+{{ d.credit_transaction.credits }} LC</span>
+                    {% else %}
+                      <span class="text-muted text-xs">Pending verification</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if d.credit_transaction %}
+                      <a href="{{ url_for('donor.download_certificate', tx_id=d.credit_transaction.id) }}" target="_blank" class="btn btn-outline btn-sm">View Certificate</a>
+                    {% else %}
+                      <span class="text-muted text-xs">—</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i data-lucide="clipboard-list" width="32" height="32" style="margin:0 auto;"></i>
+          <h3>No Donations Recorded Yet</h3>
+          <p class="text-sm">When a licensed partner blood bank verifies your completed donation, it will be listed here.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

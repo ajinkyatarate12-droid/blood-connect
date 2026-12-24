@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Login — BloodConnect{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card">
+    <div class="text-center mb-3">
+      <h1 class="text-dark" style="font-size:1.65rem; font-weight:800;">Sign In to BloodConnect</h1>
+      <p class="text-sm text-muted mt-1">Access your Donor, Blood Bank, Hospital, or Administrator portal.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" value="{{ email }}" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+          <button type="button" class="password-toggle text-xs fw-600" data-toggle-password="password" aria-label="Show password">Show</button>
+        </div>
+      </div>
+      <div class="checkbox-row mb-3">
+        <input type="checkbox" id="remember" name="remember">
+        <label for="remember">Keep me signed in on this device</label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
+    </form>
+
+    <div class="callout callout-blue mt-3" style="margin-bottom:1rem; display:block;">
+      <div class="fw-700 text-xs" style="text-transform:uppercase; letter-spacing:0.04em; margin-bottom:0.35rem;">Demonstration Accounts (example.com — Prototype Only)</div>
+      <div class="text-xs" style="display:grid; gap:0.2rem;">
+        <div><strong>Donor:</strong> donor@example.com / Donor@Demo2026</div>
+        <div><strong>Blood Bank:</strong> bloodbank@example.com / Bank@Demo2026</div>
+        <div><strong>Hospital:</strong> hospital@example.com / Hospital@Demo2026</div>
+        <div><strong>Admin:</strong> admin@example.com / Admin@Demo2026</div>
+      </div>
+    </div>
+
+    <p class="text-center text-sm text-muted">
+      New to BloodConnect? <a href="{{ url_for('auth.register') }}" class="text-red fw-600">Create an account</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

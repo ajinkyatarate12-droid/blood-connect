@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}User Management — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>User Management</h1>
+        <p>Inspect registered accounts across all roles and suspend or reactivate access.</p>
+      </div>
+      <form method="GET" action="{{ url_for('admin.users') }}">
+        <select name="role" class="form-select" style="width:auto;" onchange="this.form.submit()">
+          <option value="">All Roles</option>
+          <option value="donor" {% if role_filter == 'donor' %}selected{% endif %}>Donors</option>
+          <option value="blood_bank" {% if role_filter == 'blood_bank' %}selected{% endif %}>Blood Banks</option>
+          <option value="hospital" {% if role_filter == 'hospital' %}selected{% endif %}>Hospitals</option>
+          <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Administrators</option>
+        </select>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td class="fw-600 text-dark">{{ u.full_name }}</td>
+                <td class="text-sm text-muted">{{ u.email }}</td>
+                <td><span class="badge badge-slate">{{ u.role_label }}</span></td>
+                <td>
+                  <span class="badge {% if u.account_status == 'active' %}badge-green{% elif u.account_status == 'pending' %}badge-amber{% else %}badge-red{% endif %}">
+                    {{ u.account_status | title }}
+                  </span>
+                </td>
+                <td class="text-xs text-muted">{{ u.created_at.strftime('%d %b %Y') if u.created_at else '' }}</td>
+                <td>
+                  {% if u.id != current_user.id %}
+                    {% if u.account_status == 'active' %}
+                      <form method="POST" action="{{ url_for('admin.users') }}" data-confirm="Suspend account {{ u.email }}?" data-confirm-title="Suspend Account">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="user_id" value="{{ u.id }}">
+                        <input type="hidden" name="action" value="suspend">
+                        <button type="submit" class="btn btn-danger-outline btn-sm">Suspend</button>
+                      </form>
+                    {% else %}
+                      <form method="POST" action="{{ url_for('admin.users') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="user_id" value="{{ u.id }}">
+                        <input type="hidden" name="action" value="activate">
+                        <button type="submit" class="btn btn-success btn-sm">Activate</button>
+                      </form>
+                    {% endif %}
+                  {% else %}
+                    <span class="text-xs text-muted">Current Admin</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

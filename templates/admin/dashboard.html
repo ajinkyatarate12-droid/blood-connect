@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard &amp; Analytics — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>Administrator Analytics Dashboard</h1>
+        <p>Live SQLite-backed oversight across donors, approved institutions, inventory, requests, and LifeCredits.</p>
+      </div>
+      <div class="flex-gap">
+        <a href="{{ url_for('admin.institutions') }}" class="btn btn-outline btn-sm">Pending Approvals ({{ stats.pending_banks + stats.pending_hospitals }})</a>
+        <a href="{{ url_for('admin.export_csv') }}" class="btn btn-primary btn-sm">Export CSV Report</a>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div><div class="kpi-label">Registered Donors</div><div class="kpi-value">{{ stats.donors }}</div></div>
+        <div class="kpi-icon"><i data-lucide="users" width="22" height="22"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div><div class="kpi-label">Approved Blood Banks</div><div class="kpi-value">{{ stats.blood_banks }}</div></div>
+        <div class="kpi-icon kpi-icon-blue"><i data-lucide="building-2" width="22" height="22"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div><div class="kpi-label">Approved Hospitals</div><div class="kpi-value">{{ stats.hospitals }}</div></div>
+        <div class="kpi-icon kpi-icon-blue"><i data-lucide="hospital" width="22" height="22"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div><div class="kpi-label">Reported Units</div><div class="kpi-value text-red">{{ stats.total_inventory }}</div></div>
+        <div class="kpi-icon"><i data-lucide="droplets" width="22" height="22"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div><div class="kpi-label">Total Requests</div><div class="kpi-value">{{ stats.total_requests }}</div></div>
+        <div class="kpi-icon kpi-icon-amber"><i data-lucide="inbox" width="22" height="22"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div><div class="kpi-label">Fulfilled Requests</div><div class="kpi-value text-green">{{ stats.fulfilled_requests }}</div></div>
+        <div class="kpi-icon kpi-icon-green"><i data-lucide="check-circle-2" width="22" height="22"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div><div class="kpi-label">Verified Donations</div><div class="kpi-value">{{ stats.verified_donations }}</div></div>
+        <div class="kpi-icon kpi-icon-green"><i data-lucide="badge-check" width="22" height="22"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div><div class="kpi-label">LifeCredits Issued</div><div class="kpi-value">{{ stats.credits_issued }}</div></div>
+        <div class="kpi-icon kpi-icon-amber"><i data-lucide="award" width="22" height="22"></i></div>
+      </div>
+    </div>
+
+    <!-- Pending Approvals Alert -->
+    {% if pending_banks or pending_hospitals %}
+      <div class="callout callout-amber flex-between">
+        <div>
+          <strong>{{ pending_banks|length }} blood bank(s)</strong> and <strong>{{ pending_hospitals|length }} hospital(s)</strong> are awaiting administrator approval.
+        </div>
+        <a href="{{ url_for('admin.institutions') }}" class="btn btn-primary btn-sm">Review Applications</a>
+      </div>
+    {% endif %}
+
+    <!-- Interactive Chart.js Analytics -->
+    <div class="grid-2 mb-3">
+      <div class="chart-card">
+        <h3>Blood Group-Wise Inventory</h3>
+        <p class="text-xs text-muted">Reported available units from approved blood banks</p>
+        <div class="chart-box"><canvas id="inventoryGroupChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Monthly Verified Donations</h3>
+        <p class="text-xs text-muted">Completed donations verified over the last 6 months</p>
+        <div class="chart-box"><canvas id="monthlyDonationsChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Request Status Distribution</h3>
+        <p class="text-xs text-muted">Current lifecycle breakdown of all hospital requests</p>
+        <div class="chart-box"><canvas id="requestStatusChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Blood Group-Wise Demand</h3>
+        <p class="text-xs text-muted">Total units requested by blood group</p>
+        <div class="chart-box"><canvas id="demandGroupChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="chart-card">
+        <h3>User Registration Trends</h3>
+        <p class="text-xs text-muted">New accounts registered over the last 6 months</p>
+        <div class="chart-box"><canvas id="registrationTrendsChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="flex-between mb-2">
+          <h3 class="text-dark" style="font-size:1rem;">Recent Audit Trail</h3>
+          <a href="{{ url_for('admin.reports') }}" class="text-xs fw-600 text-red">View Full Logs &rarr;</a>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Action</th><th>Entity</th><th>Time</th></tr></thead>
+            <tbody>
+              {% for log in recent_logs %}
+                <tr>
+                  <td class="text-xs fw-600 text-dark">{{ log.action }}</td>
+                  <td class="text-xs text-muted">{{ log.details or log.entity_type }}</td>
+                  <td class="text-xs text-muted">{{ log.created_at.strftime('%d %b %H:%M') }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>
+{% endblock %}

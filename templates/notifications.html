@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Notifications — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>Notifications</h1>
+        <p>{{ unread_count }} unread alert(s) in your in-app inbox.</p>
+      </div>
+      {% if unread_count > 0 %}
+        <form method="POST" action="{{ url_for('notifications.read_all') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline btn-sm">
+            <i data-lucide="check-check" width="16" height="16"></i> Mark All as Read
+          </button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      {% if notifications %}
+        <div style="display:flex; flex-direction:column; gap:0.75rem;">
+          {% for n in notifications %}
+            <div style="padding:1rem; border-radius:12px; border:1px solid var(--border); background:{% if n.is_read %}var(--white){% else %}var(--light-red){% endif %};">
+              <div class="flex-between">
+                <div class="flex-gap">
+                  {% if not n.is_read %}<span class="badge badge-red">Unread</span>{% endif %}
+                  <span class="badge badge-slate">{{ n.category | title }}</span>
+                  <strong class="text-dark text-sm">{{ n.title }}</strong>
+                </div>
+                <span class="text-xs text-muted">{{ n.created_at.strftime('%d %b %Y, %I:%M %p') if n.created_at else '' }}</span>
+              </div>
+              <p class="text-sm text-muted mt-1">{{ n.message }}</p>
+              <div class="flex-gap mt-2">
+                {% if n.link %}
+                  <a href="{{ n.link }}" class="btn btn-outline btn-sm">Open Related Page</a>
+                {% endif %}
+                {% if not n.is_read %}
+                  <form method="POST" action="{{ url_for('notifications.mark_read', notification_id=n.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-ghost btn-sm">Mark as Read</button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i data-lucide="bell-off" width="32" height="32" style="margin:0 auto;"></i>
+          <h3>No Notifications Yet</h3>
+          <p class="text-sm">In-app updates for verified requests, donations, and LifeCredits will appear here.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Blood Requests — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>Verified Blood Requests ({{ profile.blood_group }})</h1>
+        <p>Prioritized by locality proximity, open status, and Level 2 smart rule-based requests.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-blue">
+      <i data-lucide="info" width="18" height="18" style="flex-shrink:0;"></i>
+      <div class="text-xs">Expressing willingness to help notifies the partner hospital/blood bank with an anonymized donor reference only. It is <strong>not</strong> a confirmed donation or medical eligibility determination.</div>
+    </div>
+
+    {% if blood_requests %}
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        {% for req in blood_requests %}
+          {% set my_resp = responses.get(req.id) %}
+          <div class="card">
+            <div class="flex-between mb-1">
+              <div class="flex-gap">
+                <span class="blood-pill">{{ req.blood_group }}</span>
+                <strong class="text-dark">{{ req.request_reference }}</strong>
+                <span class="badge {% if req.level_used == 'level_2' %}badge-red{% else %}badge-slate{% endif %}">
+                  {{ 'Level 2 Donor Search' if req.level_used == 'level_2' else 'Level 1 Inventory' }}
+                </span>
+                <span class="badge {% if req.urgency == 'emergency' %}badge-red{% elif req.urgency == 'urgent' %}badge-amber{% else %}badge-blue{% endif %}">
+                  {{ req.urgency | title }}
+                </span>
+              </div>
+              <span class="badge {% if req.status == 'Fulfilled' %}badge-green{% elif req.status == 'Reserved' %}badge-blue{% else %}badge-amber{% endif %}">{{ req.status }}</span>
+            </div>
+
+            <div class="text-sm text-muted mt-1">
+              <strong>{{ req.hospital.hospital_name if req.hospital else 'Partner Hospital' }}</strong> &bull;
+              {{ req.locality }}, {{ req.city }} &bull;
+              {{ req.units_required }} unit(s) of {{ req.component_type }} &bull;
+              Required by {{ req.required_date.strftime('%d %b %Y') }}
+            </div>
+            {% if req.notes %}
+              <p class="text-xs text-muted mt-1">{{ req.notes }}</p>
+            {% endif %}
+
+            <div class="flex-between mt-2" style="padding-top:0.85rem; border-top:1px solid var(--border);">
+              <div>
+                {% if my_resp %}
+                  <span class="badge {% if my_resp.response_status == 'willing' %}badge-green{% else %}badge-slate{% endif %}">
+                    Your Response: {{ 'Willing to Help' if my_resp.response_status == 'willing' else 'Declined' }}
+                    ({{ my_resp.responded_at.strftime('%d %b %Y') }})
+                  </span>
+                {% else %}
+                  <span class="text-xs text-muted">You have not responded to this request yet.</span>
+                {% endif %}
+              </div>
+              {% if req.status in ('Pending', 'Under Review', 'Approved') %}
+                <div class="flex-gap">
+                  <form method="POST" action="{{ url_for('donor.respond_request', request_id=req.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="response_status" value="willing">
+                    <button type="submit" class="btn btn-success btn-sm">Willing to Help</button>
+                  </form>
+                  <form method="POST" action="{{ url_for('donor.respond_request', request_id=req.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="response_status" value="declined">
+                    <button type="submit" class="btn btn-outline btn-sm">Decline</button>
+                  </form>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card empty-state">
+        <i data-lucide="heart-handshake" width="32" height="32" style="margin:0 auto;"></i>
+        <h3>No Matching Verified Requests</h3>
+        <p class="text-sm">When a verified hospital needs {{ profile.blood_group }} blood, it will appear here.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

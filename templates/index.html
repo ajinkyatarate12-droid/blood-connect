@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+{% block title %}BloodConnect — Connecting Donors, Blood Banks and Hospitals{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">
+        <i data-lucide="heart-pulse" width="14" height="14"></i>
+        VIT Pune IT EDI Project • BloodConnect 2.0
+      </span>
+      <h1>Connecting Donors.<br>Empowering Hospitals.<br><span>Saving Lives.</span></h1>
+      <p class="hero-subtitle">
+        A unified digital platform connecting blood donors, blood banks and hospitals for faster blood availability coordination.
+      </p>
+      <div class="hero-cta">
+        <a href="{{ url_for('public.find_blood') }}" class="btn btn-primary btn-lg">
+          <i data-lucide="search" width="18" height="18"></i> Find Blood
+        </a>
+        <a href="{{ url_for('auth.register', role='donor') }}" class="btn btn-outline btn-lg">
+          <i data-lucide="user-plus" width="18" height="18"></i> Join as a Donor
+        </a>
+      </div>
+      <div class="hero-trust">
+        <span><i data-lucide="shield-check" width="16" height="16" class="text-green"></i> Verified Blood Banks</span>
+        <span><i data-lucide="lock" width="16" height="16" class="text-green"></i> Privacy-First Design</span>
+        <span><i data-lucide="award" width="16" height="16" class="text-green"></i> Non-Monetary LifeCredits</span>
+      </div>
+    </div>
+    <div class="hero-visual-card">
+      <img src="{{ url_for('static', filename='images/hero-illustration.svg') }}" alt="Illustration connecting voluntary donors, hospitals, and verified blood banks">
+    </div>
+  </div>
+</section>
+
+<!-- Live Database Statistics Section -->
+<section class="stats-section">
+  <div class="container">
+    <div class="stats-grid-5">
+      <div class="public-stat-card">
+        <div class="public-stat-value">{{ stats.donors }}</div>
+        <div class="public-stat-label">Registered Donors</div>
+      </div>
+      <div class="public-stat-card">
+        <div class="public-stat-value">{{ stats.blood_banks }}</div>
+        <div class="public-stat-label">Partner Blood Banks</div>
+      </div>
+      <div class="public-stat-card">
+        <div class="public-stat-value">{{ stats.hospitals }}</div>
+        <div class="public-stat-label">Registered Hospitals</div>
+      </div>
+      <div class="public-stat-card">
+        <div class="public-stat-value">{{ stats.verified_donations }}</div>
+        <div class="public-stat-label">Verified Donations</div>
+      </div>
+      <div class="public-stat-card">
+        <div class="public-stat-value">{{ stats.fulfilled_requests }}</div>
+        <div class="public-stat-label">Fulfilled Requests</div>
+      </div>
+    </div>
+    <p class="stats-disclaimer">
+      * Dynamically calculated directly from the SQLite database using seeded synthetic demonstration data. Not real-world live medical figures.
+    </p>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section id="how-it-works" class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">How It Works</span>
+      <h2>Six Clear Steps From Registration to Fulfillment</h2>
+      <p>Every physical donation, test, and transfusion decision remains exclusively with licensed blood banks and healthcare professionals.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card card-hover">
+        <div class="step-num">1</div>
+        <h3 class="text-dark mb-1">Donor Registers</h3>
+        <p class="text-sm text-muted">Adult volunteers create a privacy-first account with blood group, Pune locality, and notification consent.</p>
+      </div>
+      <div class="card card-hover">
+        <div class="step-num">2</div>
+        <h3 class="text-dark mb-1">Visits Partner Blood Bank</h3>
+        <p class="text-sm text-muted">Donor visits a licensed partner blood bank where staff assess medical eligibility and manage collection.</p>
+      </div>
+      <div class="card card-hover">
+        <div class="step-num">3</div>
+        <h3 class="text-dark mb-1">Bank Verifies Donation</h3>
+        <p class="text-sm text-muted">Authorized blood bank staff independently verify the completed demonstration donation record.</p>
+      </div>
+      <div class="card card-hover">
+        <div class="step-num">4</div>
+        <h3 class="text-dark mb-1">Donor Receives LifeCredits</h3>
+        <p class="text-sm text-muted">100 non-monetary LifeCredits and a digital appreciation certificate are issued exactly once per verified donation.</p>
+      </div>
+      <div class="card card-hover">
+        <div class="step-num">5</div>
+        <h3 class="text-dark mb-1">Hospital Searches Blood</h3>
+        <p class="text-sm text-muted">Hospitals check approved blood bank inventories first (Level 1), triggering opted-in donor ranking (Level 2) if needed.</p>
+      </div>
+      <div class="card card-hover">
+        <div class="step-num">6</div>
+        <h3 class="text-dark mb-1">Blood Bank Processes Request</h3>
+        <p class="text-sm text-muted">Staff review, reserve stock atomically without over-allocation, and mark the hospital request fulfilled.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Available Blood Groups -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Reported Inventory Snapshot</span>
+      <h2>Available Blood Groups Across Partner Banks</h2>
+      <p>Click any blood group to search reported available units from approved demonstration blood banks.</p>
+    </div>
+    <div class="grid-4">
+      {% for bg in blood_groups %}
+        <a href="{{ url_for('public.find_blood', blood_group=bg) }}" class="blood-group-card">
+          <span class="bg-symbol">{{ bg }}</span>
+          <span class="bg-units">{{ group_totals.get(bg, 0) }} unit(s) reported</span>
+          <span class="text-xs text-muted">Search inventory &rarr;</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Platform Features -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Platform Capabilities</span>
+      <h2>Built for Coordination, Safety &amp; Transparency</h2>
+      <p>Designed by five first-year IT engineering students at VIT Pune with clean architecture and real database transactions.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card card-hover">
+        <div class="icon-box"><i data-lucide="layers" width="22" height="22"></i></div>
+        <h3 class="text-dark mb-1">Smart Two-Level Search</h3>
+        <p class="text-sm text-muted">Checks approved blood bank inventories first, then applies explainable rule-based ranking for opted-in donors—never substituting blood groups automatically.</p>
+      </div>
+      <div class="card card-hover">
+        <div class="icon-box"><i data-lucide="shield" width="22" height="22"></i></div>
+        <h3 class="text-dark mb-1">Role-Based Portals</h3>
+        <p class="text-sm text-muted">Dedicated dashboards for Donors, Blood Banks, Hospitals, and Administrators with CSRF protection, password hashing, and audit trails.</p>
+      </div>
+      <div class="card card-hover">
+        <div class="icon-box icon-box-green"><i data-lucide="lock" width="22" height="22"></i></div>
+        <h3 class="text-dark mb-1">Privacy-Conscious Design</h3>
+        <p class="text-sm text-muted">No public exposure of donor emails, phone numbers, or exact street addresses. Hospitals use synthetic patient references.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Donor Recognition Programme -->
+<section class="section section-alt">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Donor Recognition</span>
+      <h2 style="font-size:2rem; color:var(--text-dark); margin-bottom:0.85rem;">LifeCredits Appreciation Programme</h2>
+      <p class="text-muted mb-2">
+        Every independently verified completed donation awards <strong>100 non-monetary LifeCredits</strong> along with a downloadable digital appreciation certificate and unique donation reference ID.
+      </p>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:0.55rem; margin-bottom:1.5rem;" class="text-sm">
+        <li class="flex-gap"><i data-lucide="check-circle-2" width="17" height="17" class="text-green"></i> Database UNIQUE constraints prevent duplicate credits.</li>
+        <li class="flex-gap"><i data-lucide="check-circle-2" width="17" height="17" class="text-green"></i> Strictly non-monetary—no cash, vouchers, or guaranteed blood supply.</li>
+        <li class="flex-gap"><i data-lucide="check-circle-2" width="17" height="17" class="text-green"></i> No competitive leaderboards or streaks encouraging unsafe frequency.</li>
+      </ul>
+      <a href="{{ url_for('auth.register', role='donor') }}" class="btn btn-primary">Create Donor Account</a>
+    </div>
+    <div class="wallet-card">
+      <div class="text-xs fw-600" style="opacity:0.88; text-transform:uppercase; letter-spacing:0.06em;">Digital Recognition Wallet</div>
+      <div class="wallet-balance">100 LC</div>
+      <p class="text-sm" style="opacity:0.92; margin-bottom:1.25rem;">Per independently verified completed donation at a licensed partner blood bank.</p>
+      <div style="background:rgba(255,255,255,0.14); border-radius:10px; padding:0.75rem 1rem;" class="text-xs">
+        <strong>Sample Ref:</strong> DON-DEMO-2026-002 &bull; Verified &bull; Certificate Ready
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Partner Blood Banks -->
+<section id="blood-banks" class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Approved Institutions (Demo)</span>
+      <h2>Partner Blood Banks Across Pune</h2>
+      <p>Fictional institutional records approved by the system administrator for demonstration purposes.</p>
+    </div>
+    <div class="grid-2">
+      {% for bank in partner_banks %}
+        <div class="card card-hover flex-between">
+          <div>
+            <div class="flex-gap mb-1">
+              <span class="badge badge-green"><i data-lucide="badge-check" width="12" height="12"></i> Approved</span>
+              <span class="badge badge-slate">{{ bank.locality }}, {{ bank.city }}</span>
+            </div>
+            <h3 class="text-dark" style="font-size:1.05rem;">{{ bank.institution_name }}</h3>
+            <p class="text-xs text-muted mt-1">{{ bank.institution_address }}</p>
+            <p class="text-xs text-muted">Ref: {{ bank.registration_reference }}</p>
+          </div>
+          <a href="{{ url_for('public.find_blood', locality=bank.locality) }}" class="btn btn-outline btn-sm">View Stock</a>
+        </div>
+      {% else %}
+        <div class="card text-center" style="grid-column:1 / -1;">
+          <p class="text-muted">No approved blood banks found yet.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">FAQ</span>
+      <h2>Frequently Asked Questions</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button type="button" class="faq-question" aria-expanded="false">
+          <span>Does BloodConnect physically collect, test, or store blood?</span>
+          <i data-lucide="chevron-down" width="18" height="18"></i>
+        </button>
+        <div class="faq-answer">No. BloodConnect is purely a digital coordination prototype. All medical screening, collection, testing, storage, cross-matching, and transfusion are performed only by licensed blood banks and hospitals.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-question" aria-expanded="false">
+          <span>Can LifeCredits be redeemed for money or discounts?</span>
+          <i data-lucide="chevron-down" width="18" height="18"></i>
+        </button>
+        <div class="faq-answer">No. LifeCredits are strictly non-monetary digital appreciation tokens issued after an authorized blood bank verifies a completed donation.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-question" aria-expanded="false">
+          <span>Is the Smart Two-Level Search using AI or clinical matching?</span>
+          <i data-lucide="chevron-down" width="18" height="18"></i>
+        </button>
+        <div class="faq-answer">No. It uses a transparent, explainable rule-based ranking algorithm based on exact blood group, locality, city, stock freshness, and donor opt-in confirmation. It never automatically substitutes blood groups.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-question" aria-expanded="false">
+          <span>How do blood banks and hospitals join?</span>
+          <i data-lucide="chevron-down" width="18" height="18"></i>
+        </button>
+        <div class="faq-answer">Institutions submit a registration application through the Register page. An administrator must review and approve the application before the institution can sign in.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact Callout -->
+<section class="section">
+  <div class="container">
+    <div class="card flex-between" style="padding:2rem 2.25rem; background:var(--light-red); border-color:var(--red-border);">
+      <div>
+        <h2 class="text-dark" style="font-size:1.45rem;">Have questions about BloodConnect 2.0?</h2>
+        <p class="text-sm text-muted mt-1">Reach out to the VIT Pune first-year IT EDI project team or review our system architecture.</p>
+      </div>
+      <div class="flex-gap">
+        <a href="{{ url_for('public.about') }}" class="btn btn-outline">About Project</a>
+        <a href="{{ url_for('public.contact') }}" class="btn btn-primary">Contact Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

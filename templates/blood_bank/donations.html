@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Donation Verification — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>Donation Verification &amp; LifeCredits</h1>
+        <p>Verify completed demonstration donations to issue 100 LifeCredits automatically (exactly once).</p>
+      </div>
+    </div>
+
+    <div class="callout callout-blue">
+      <i data-lucide="info" width="18" height="18" style="flex-shrink:0;"></i>
+      <div class="text-xs">Verifying a donation awards <strong>100 non-monetary LifeCredits</strong> and makes the donor's digital certificate available. It does <strong>not</strong> automatically increase available blood inventory before required lab testing and professional approval.</div>
+    </div>
+
+    <div class="card mb-3">
+      <h2 class="text-dark mb-2" style="font-size:1.08rem;">Record Demonstration Donation</h2>
+      <form method="GET" action="{{ url_for('blood_bank.donations') }}" class="flex-gap mb-2">
+        <input type="text" name="donor_q" value="{{ donor_query }}" placeholder="Search registered donors by name, blood group, or locality..." class="form-control" style="max-width:420px;">
+        <button type="submit" class="btn btn-outline btn-sm">Search Donors</button>
+      </form>
+
+      <form method="POST" action="{{ url_for('blood_bank.donations') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="create">
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label" for="donor_id">Select Registered Donor</label>
+            <select id="donor_id" name="donor_id" class="form-select" required>
+              {% for d in donors %}
+                <option value="{{ d.id }}">{{ d.user.full_name }} ({{ d.blood_group }}, {{ d.locality }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="donation_date">Donation Date</label>
+            <input type="date" id="donation_date" name="donation_date" value="{{ today }}" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="notes">Non-Clinical Notes</label>
+            <input type="text" id="notes" name="notes" placeholder="e.g. Campus demo donation" class="form-control">
+          </div>
+        </div>
+        <div class="flex-between">
+          <label class="checkbox-row">
+            <input type="checkbox" name="verify_now" checked>
+            <span>Verify immediately &amp; issue 100 LifeCredits</span>
+          </label>
+          <button type="submit" class="btn btn-primary">Record Donation</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 class="text-dark mb-2" style="font-size:1.08rem;">Donation Records</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Ref ID</th><th>Donor</th><th>Group</th><th>Date</th><th>Status</th><th>LifeCredits</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            {% for d in donations %}
+              <tr>
+                <td class="text-xs fw-600 text-dark">{{ d.donation_reference }}</td>
+                <td class="text-sm">{{ d.donor.user.full_name if d.donor and d.donor.user else 'Donor' }}</td>
+                <td><span class="blood-pill">{{ d.donor.blood_group if d.donor else '?' }}</span></td>
+                <td class="text-xs">{{ d.donation_date.strftime('%d %b %Y') }}</td>
+                <td>
+                  <span class="badge {% if d.verification_status == 'verified' %}badge-green{% else %}badge-amber{% endif %}">
+                    {{ d.verification_status | title }}
+                  </span>
+                </td>
+                <td>
+                  {% if d.credit_transaction %}
+                    <span class="text-green fw-700 text-xs">+{{ d.credit_transaction.credits }} LC issued</span>
+                  {% else %}
+                    <span class="text-muted text-xs">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if d.verification_status == 'pending' %}
+                    <form method="POST" action="{{ url_for('blood_bank.donations') }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="action" value="verify">
+                      <input type="hidden" name="donation_id" value="{{ d.id }}">
+                      <button type="submit" class="btn btn-success btn-sm">Verify &amp; Issue 100 LC</button>
+                    </form>
+                  {% else %}
+                    <span class="text-xs text-muted">Verified</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="7" class="text-center text-muted" style="padding:2rem;">No donation records recorded for this blood bank yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

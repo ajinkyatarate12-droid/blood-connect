@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Smart Two-Level Blood Search — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>Smart Two-Level Blood Search</h1>
+        <p>Level 1 checks approved blood bank inventory first. Level 2 applies explainable rule-based donor ranking only when needed.</p>
+      </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('hospital.search') }}" class="filter-bar">
+      <div style="min-width:120px;">
+        <label class="form-label" for="blood_group">Blood Group</label>
+        <select id="blood_group" name="blood_group" class="form-select" required>
+          <option value="">Select</option>
+          {% for bg in blood_groups %}<option value="{{ bg }}" {% if selected_group == bg %}selected{% endif %}>{{ bg }}</option>{% endfor %}
+        </select>
+      </div>
+      <div style="flex:1.4; min-width:190px;">
+        <label class="form-label" for="component_type">Component</label>
+        <select id="component_type" name="component_type" class="form-select">
+          {% for comp in component_types %}<option value="{{ comp }}" {% if selected_component == comp %}selected{% endif %}>{{ comp }}</option>{% endfor %}
+        </select>
+      </div>
+      <div style="width:95px;">
+        <label class="form-label" for="units">Units</label>
+        <input type="number" id="units" name="units" min="1" max="50" value="{{ units_required }}" class="form-control" required>
+      </div>
+      <div style="min-width:140px;">
+        <label class="form-label" for="locality">Locality</label>
+        <select id="locality" name="locality" class="form-select">
+          <option value="">Any Locality</option>
+          {% for loc in localities %}<option value="{{ loc }}" {% if selected_locality == loc %}selected{% endif %}>{{ loc }}</option>{% endfor %}
+        </select>
+      </div>
+      <input type="hidden" name="city" value="{{ selected_city }}">
+      <button type="submit" class="btn btn-primary" style="height:42px;">
+        <i data-lucide="search" width="16" height="16"></i> Run Search
+      </button>
+    </form>
+
+    {% if search_result %}
+      <div class="callout callout-blue">
+        <i data-lucide="info" width="18" height="18" style="flex-shrink:0;"></i>
+        <div class="text-xs">{{ search_result.disclaimer }}</div>
+      </div>
+
+      <!-- LEVEL 1 -->
+      <div class="card mb-3">
+        <div class="flex-between mb-2">
+          <div>
+            <span class="badge {% if search_result.level_1_sufficient %}badge-green{% else %}badge-amber{% endif %} mb-1">
+              Level 1: Blood Bank Inventory Search
+            </span>
+            <h2 class="text-dark" style="font-size:1.15rem;">
+              {{ search_result.total_available_units }} reported unit(s) of {{ search_result.blood_group }} ({{ search_result.component_type }})
+            </h2>
+          </div>
+          <a href="{{ url_for('hospital.create_request', blood_group=search_result.blood_group, component_type=search_result.component_type, units=search_result.units_required, locality=search_result.locality) }}" class="btn btn-primary btn-sm">Create Request</a>
+        </div>
+
+        {% if search_result.level_1_results %}
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Blood Bank</th><th>Location</th><th>Units</th><th>Score &amp; Reasons</th><th>Action</th></tr></thead>
+              <tbody>
+                {% for b in search_result.level_1_results %}
+                  <tr>
+                    <td>
+                      <strong class="text-dark text-sm">{{ b.blood_bank_name }}</strong>
+                      <div class="text-xs text-muted">{{ b.verification_status | title }} &bull; Updated {{ b.updated_at.strftime('%d %b %Y') if b.updated_at else '' }}</div>
+                    </td>
+                    <td class="text-sm">{{ b.locality }}, {{ b.city }}</td>
+                    <td><span class="fw-700 {% if b.sufficient %}text-green{% else %}text-dark{% endif %}">{{ b.available_units }}</span></td>
+                    <td>
+                      <div class="text-xs fw-700 text-dark">Rule Score: {{ b.score }}/100</div>
+                      <div class="text-xs text-muted">{{ b.reasons | join(' • ') }}</div>
+                    </td>
+                    <td>
+                      <a href="{{ url_for('hospital.create_request', blood_group=b.blood_group, component_type=b.component_type, units=search_result.units_required, blood_bank_id=b.blood_bank_id, locality=b.locality) }}" class="btn btn-primary btn-sm">Request Blood</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-sm text-muted">No approved blood banks currently report available stock for {{ search_result.blood_group }} ({{ search_result.component_type }}).</p>
+        {% endif %}
+      </div>
+
+      <!-- LEVEL 2 -->
+      {% if search_result.level_2_triggered %}
+        <div class="card" style="border-color:var(--red-border);">
+          <div class="flex-between mb-2">
+            <div>
+              <span class="badge badge-red mb-1">Level 2 Triggered: Smart Rule-Based Donor Ranking</span>
+              <h2 class="text-dark" style="font-size:1.15rem;">Potential Opted-In {{ search_result.blood_group }} Donors (Privacy-Safe)</h2>
+              <p class="text-xs text-muted">Sufficient blood bank stock was unavailable. Contact details remain hidden; create a request to send in-app notifications automatically.</p>
+            </div>
+            <a href="{{ url_for('hospital.create_request', blood_group=search_result.blood_group, component_type=search_result.component_type, units=search_result.units_required, locality=search_result.locality) }}" class="btn btn-primary btn-sm">Create Request &amp; Notify Donors</a>
+          </div>
+
+          {% if search_result.level_2_results %}
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Donor Ref</th><th>Blood Group</th><th>Locality</th><th>Confirmed</th><th>Explainable Score</th></tr></thead>
+                <tbody>
+                  {% for d in search_result.level_2_results %}
+                    <tr>
+                      <td class="fw-600 text-dark">{{ d.display_code }}</td>
+                      <td><span class="blood-pill">{{ d.blood_group }}</span></td>
+                      <td class="text-sm">{{ d.locality }}, {{ d.city }}</td>
+                      <td class="text-xs text-muted">{{ d.days_since_confirm }} day(s) ago</td>
+                      <td>
+                        <div class="text-xs fw-700 text-red">{{ d.score }}/100</div>
+                        <div class="text-xs text-muted">{{ d.reasons | join(' • ') }}</div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-sm text-muted">No opted-in available donors currently match {{ search_result.blood_group }} in {{ search_result.city }}.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="card empty-state">
+        <i data-lucide="search" width="32" height="32" style="margin:0 auto;"></i>
+        <h3>Start a Two-Level Search</h3>
+        <p class="text-sm">Try searching <strong>B+ Whole Blood</strong> (Level 1 match) or <strong>AB- Platelets</strong> (triggers Level 2 donor ranking).</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

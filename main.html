@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodConnect | Donate Blood. Save Lives.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #D71920;
+            --primary-red-hover: #B31218;
+            --primary-red-light: #FEF2F2;
+            --primary-red-border: #FECACA;
+            --white: #FFFFFF;
+            --bg-light: #F8FAFC;
+            --text-dark: #0F172A;
+            --text-body: #334155;
+            --text-muted: #64748B;
+            --border-color: #E2E8F0;
+            --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.10);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --transition: all 0.22s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-body);
+            line-height: 1.6;
+        }
+        a { text-decoration: none; color: inherit; transition: var(--transition); }
+        .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 1.5rem; }
+
+        /* Top Emergency Strip */
+        .emergency-strip {
+            background-color: var(--text-dark);
+            color: var(--white);
+            font-size: 0.82rem;
+            padding: 0.5rem 1rem;
+            text-align: center;
+        }
+        .emergency-badge {
+            background-color: var(--primary-red);
+            color: var(--white);
+            font-weight: 700;
+            font-size: 0.7rem;
+            padding: 0.15rem 0.6rem;
+            border-radius: 99px;
+            margin-right: 0.5rem;
+            letter-spacing: 0.04em;
+        }
+
+        /* Sticky Navbar */
+        .navbar {
+            background-color: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+        .navbar-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 74px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-red-light);
+            border: 1px solid var(--primary-red-border);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .brand span { color: var(--primary-red); }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.75rem;
+            list-style: none;
+        }
+        .nav-links a {
+            font-size: 0.94rem;
+            font-weight: 500;
+            color: var(--text-body);
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary-red); font-weight: 600; }
+        .nav-buttons { display: flex; align-items: center; gap: 0.75rem; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            font-family: inherit;
+        }
+        .btn-sm { padding: 0.5rem 1.05rem; font-size: 0.88rem; }
+        .btn-lg { padding: 0.9rem 1.75rem; font-size: 1rem; border-radius: var(--radius-md); }
+        .btn-primary {
+            background-color: var(--primary-red);
+            color: var(--white);
+            box-shadow: 0 4px 14px rgba(215, 25, 32, 0.25);
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-red-hover);
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background-color: var(--white);
+            color: var(--primary-red);
+            border-color: var(--primary-red);
+        }
+        .btn-outline:hover { background-color: var(--primary-red-light); }
+        .btn-secondary {
+            background-color: var(--white);
+            color: var(--text-dark);
+            border-color: var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-secondary:hover {
+            border-color: var(--primary-red);
+            color: var(--primary-red);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 4.5rem 0;
+            background: radial-gradient(circle at top right, #FFF1F2 0%, var(--bg-light) 60%);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 3.5rem;
+            align-items: center;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--primary-red-light);
+            color: var(--primary-red);
+            border: 1px solid var(--primary-red-border);
+            padding: 0.35rem 0.95rem;
+            border-radius: 99px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+        }
+        .hero-title {
+            font-size: 3.3rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.25rem;
+        }
+        .hero-title span { color: var(--primary-red); }
+        .hero-desc {
+            font-size: 1.08rem;
+            color: var(--text-body);
+            margin-bottom: 2rem;
+            max-width: 560px;
+        }
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+        .hero-metrics {
+            display: flex;
+            gap: 2.25rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .metric-val { font-size: 1.6rem; font-weight: 800; color: var(--text-dark); display: block; }
+        .metric-lbl { font-size: 0.82rem; color: var(--text-muted); font-weight: 500; }
+
+        /* Compatibility Card */
+        .card {
+            background-color: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+        }
+        .card-top { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1.25rem; }
+        .drop-badge {
+            width: 46px; height: 46px;
+            background-color: var(--primary-red-light);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+        }
+        .bg-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.55rem;
+            margin-bottom: 1.25rem;
+        }
+        .bg-btn {
+            padding: 0.6rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-light);
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .bg-btn:hover { border-color: var(--primary-red); color: var(--primary-red); }
+        .bg-btn.active {
+            background-color: var(--primary-red);
+            color: var(--white);
+            border-color: var(--primary-red);
+        }
+        .compat-box {
+            background-color: var(--bg-light);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.1rem;
+        }
+        .compat-header {
+            font-weight: 700;
+            color: var(--primary-red);
+            padding-bottom: 0.7rem;
+            margin-bottom: 0.7rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .compat-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .compat-split small { display: block; color: var(--text-muted); font-weight: 600; font-size: 0.75rem; }
+        .compat-split p { font-weight: 700; color: var(--text-dark); font-size: 0.9rem; margin-top: 0.2rem; }
+
+        /* Sections */
+        .section { padding: 4.75rem 0; }
+        .section-white { background-color: var(--white); }
+        .section-head { text-align: center; max-width: 680px; margin: 0 auto 3rem; }
+        .eyebrow {
+            display: inline-block;
+            background-color: var(--primary-red-light);
+            color: var(--primary-red);
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 0.3rem 0.85rem;
+            border-radius: 99px;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.75rem;
+        }
+        .section-head h2 { font-size: 2.1rem; font-weight: 800; color: var(--text-dark); margin-bottom: 0.75rem; }
+        .section-head p { color: var(--text-muted); font-size: 1.02rem; }
+
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+
+        .info-card {
+            background-color: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.85rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+        .info-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--primary-red-border); }
+        .info-card.featured { border: 2px solid var(--primary-red); }
+        .step-badge {
+            width: 40px; height: 40px;
+            background-color: var(--primary-red);
+            color: var(--white);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+        .info-card h3 { font-size: 1.12rem; font-weight: 700; color: var(--text-dark); margin-bottom: 0.55rem; }
+        .info-card p { font-size: 0.92rem; color: var(--text-muted); }
+
+        /* Footer */
+        .footer {
+            background-color: var(--text-dark);
+            color: #CBD5E1;
+            padding: 3.75rem 0 2rem;
+        }
+        .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 2.5rem; margin-bottom: 2.25rem; }
+        .footer h4 { color: var(--white); margin-bottom: 1rem; font-size: 1rem; }
+        .footer ul { list-style: none; }
+        .footer li { margin-bottom: 0.55rem; font-size: 0.9rem; }
+        .disclaimer {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid var(--primary-red);
+            padding: 1.1rem 1.35rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            color: #94A3B8;
+            margin-bottom: 1.75rem;
+        }
+        .disclaimer strong { color: var(--white); }
+        .copyright {
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 1.4rem;
+            font-size: 0.84rem;
+            color: #64748B;
+        }
+
+        /* Mobile Menu */
+        .menu-toggle { display: none; background: none; border: none; font-size: 1.6rem; cursor: pointer; }
+        @media (max-width: 920px) {
+            .hero-grid, .grid-3, .grid-4, .footer-grid { grid-template-columns: 1fr; }
+            .hero-title { font-size: 2.45rem; }
+            .menu-toggle { display: block; }
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 74px; left: 0; width: 100%;
+                background: var(--white);
+                flex-direction: column;
+                padding: 1.5rem;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .nav-links.active { display: flex; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Emergency Notice -->
+    <div class="emergency-strip">
+        <span class="emergency-badge">24x7 COORDINATION</span>
+        For life-threatening emergencies in India, call <strong>108</strong> (Ambulance) or <strong>112</strong> immediately.
+    </div>
+
+    <!-- Sticky Navigation Bar -->
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="/" class="brand">
+                <div class="brand-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="#D71920"/>
+                        <path d="M12 9v6M9 12h6" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                Blood<span>Connect</span>
+            </a>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Menu">&#9776;</button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/" class="active">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><a href="/donor" style="color: var(--primary-red); font-weight: 700;">Donor Portal &rarr;</a></li>
+            </ul>
+
+            <div class="nav-buttons">
+                <a href="/donor" class="btn btn-outline btn-sm">Donor Dashboard</a>
+                <a href="register.html" class="btn btn-primary btn-sm">Become a Donor</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container hero-grid">
+            <div>
+                <div class="hero-badge">&#9679; Smart Healthcare Coordination Platform</div>
+                <h1 class="hero-title">Donate Blood.<br><span>Save Lives.</span></h1>
+                <p class="hero-desc">
+                    Replace scattered WhatsApp forwards with one structured, privacy-first platform. BloodConnect connects patients in urgent need with nearby available voluntary blood donors.
+                </p>
+                <div class="hero-actions">
+                    <a href="register.html" class="btn btn-primary btn-lg">Become a Donor</a>
+                    <a href="/donor" class="btn btn-secondary btn-lg">Find Blood / Donor Portal</a>
+                </div>
+                <div class="hero-metrics">
+                    <div>
+                        <span class="metric-val">140+</span>
+                        <span class="metric-lbl">Voluntary Donors</span>
+                    </div>
+                    <div>
+                        <span class="metric-val">8</span>
+                        <span class="metric-lbl">Blood Groups</span>
+                    </div>
+                    <div>
+                        <span class="metric-val">100%</span>
+                        <span class="metric-lbl">Consent-Based Privacy</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Blood Group Compatibility Card -->
+            <div class="card">
+                <div class="card-top">
+                    <div class="drop-badge">🩸</div>
+                    <div>
+                        <h3 style="color: var(--text-dark); font-size: 1.15rem;">Quick Blood Group Guide</h3>
+                        <p style="font-size: 0.82rem; color: var(--text-muted);">Tap a blood group to view general red-cell compatibility</p>
+                    </div>
+                </div>
+
+                <div class="bg-grid">
+                    <button type="button" class="bg-btn active" data-group="O-">O-</button>
+                    <button type="button" class="bg-btn" data-group="O+">O+</button>
+                    <button type="button" class="bg-btn" data-group="A-">A-</button>
+                    <button type="button" class="bg-btn" data-group="A+">A+</button>
+                    <button type="button" class="bg-btn" data-group="B-">B-</button>
+                    <button type="button" class="bg-btn" data-group="B+">B+</button>
+                    <button type="button" class="bg-btn" data-group="AB-">AB-</button>
+                    <button type="button" class="bg-btn" data-group="AB+">AB+</button>
+                </div>
+
+                <div class="compat-box">
+                    <div class="compat-header" id="groupTitle">O- (Universal Red Cell Donor)</div>
+                    <div class="compat-split">
+                        <div>
+                            <small>CAN DONATE TO</small>
+                            <p id="donateTo">All Blood Groups (O-, O+, A-, A+, B-, B+, AB-, AB+)</p>
+                        </div>
+                        <div>
+                            <small>CAN RECEIVE FROM</small>
+                            <p id="receiveFrom">O- Only</p>
+                        </div>
+                    </div>
+                </div>
+                <p style="font-size: 0.74rem; color: var(--text-muted); text-align: center; margin-top: 0.85rem;">
+                    *Educational reference only. Hospital cross-matching is mandatory before transfusion.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section section-white" id="about">
+        <div class="container">
+            <div class="section-head">
+                <span class="eyebrow">ABOUT BLOODCONNECT</span>
+                <h2>Why We Built BloodConnect</h2>
+                <p>Medical emergencies demand reliable donor availability and fast local coordination without compromising personal privacy.</p>
+            </div>
+            <div class="grid-3">
+                <div class="info-card">
+                    <h3>The Current Challenge</h3>
+                    <p>Families searching for blood rely on unverified social media forwards where donor availability is unknown and phone numbers are exposed publicly.</p>
+                </div>
+                <div class="info-card featured">
+                    <h3>Centralised Coordination</h3>
+                    <p>Donors manage their own availability status, requesters filter nearby matches, and contact sharing happens strictly with donor consent.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Hospital-Safe Boundaries</h3>
+                    <p>BloodConnect coordinates people—it never replaces hospitals or licensed blood banks, where all medical testing and eligibility checks occur.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="section" id="how-it-works">
+        <div class="container">
+            <div class="section-head">
+                <span class="eyebrow">HOW IT WORKS</span>
+                <h2>4 Simple Steps to Coordinate</h2>
+            </div>
+            <div class="grid-4">
+                <div class="info-card">
+                    <div class="step-badge">1</div>
+                    <h3>Donor Registration</h3>
+                    <p>Create a profile with blood group, city, locality, and real-time availability toggle.</p>
+                </div>
+                <div class="info-card">
+                    <div class="step-badge">2</div>
+                    <h3>Emergency Request</h3>
+                    <p>Requesters submit hospital location, required blood group, units, and urgency level.</p>
+                </div>
+                <div class="info-card">
+                    <div class="step-badge">3</div>
+                    <h3>Smart Prioritisation</h3>
+                    <p>Rule-based ranking prioritises exact blood matches in the same locality with fresh confirmation.</p>
+                </div>
+                <div class="info-card">
+                    <div class="step-badge">4</div>
+                    <h3>Consent &amp; Response</h3>
+                    <p>Donors accept requests from their Donor Main Page and choose whether to share contact details.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section section-white" id="features">
+        <div class="container">
+            <div class="section-head">
+                <span class="eyebrow">CORE FEATURES</span>
+                <h2>Built for Speed, Safety &amp; Trust</h2>
+            </div>
+            <div class="grid-3">
+                <div class="info-card">
+                    <h3>Availability Freshness</h3>
+                    <p>One-click availability confirmation keeps the donor directory accurate and prevents wasted calls.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Privacy-First Search</h3>
+                    <p>Public search displays only blood group, locality, and status—hiding private phone numbers and addresses.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Transparent Donor Ranking</h3>
+                    <p>Explains clearly why a donor appears higher (blood match, locality proximity, and recent confirmation).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer & Disclaimer -->
+    <footer class="footer" id="contact">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h3 style="color: #fff; font-size: 1.35rem; margin-bottom: 0.75rem;">Blood<span style="color: var(--primary-red);">Connect</span></h3>
+                    <p style="font-size: 0.9rem; color: #94A3B8;">Smart Blood Donor Finder and Emergency Blood Request Management System — First-Year IT Engineering Design &amp; Innovation (EDI) Project.</p>
+                </div>
+                <div>
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="/">Home Page</a></li>
+                        <li><a href="/become-a-donor">Become a Donor</a></li>
+                        <li><a href="/donor">Donor Main Page</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Contact &amp; Emergency Helplines</h4>
+                    <ul>
+                        <li><strong>Email:</strong> bloodconnect.edi@college.edu</li>
+                        <li><strong>National Blood Helpline:</strong> 104</li>
+                        <li><strong>Emergency Ambulance:</strong> 108 / 112</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="disclaimer">
+                <strong>Medical &amp; Legal Disclaimer:</strong> BloodConnect is strictly a voluntary coordination platform and is <em>not</em> a replacement for hospitals or licensed blood banks. Medical compatibility, infectious disease screening, and donor eligibility must be confirmed exclusively by qualified medical professionals.
+            </div>
+
+            <div class="copyright">
+                &copy; 2026 BloodConnect EDI Team. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile Menu Toggle
+        document.getElementById("menuToggle").addEventListener("click", () => {
+            document.getElementById("navLinks").classList.toggle("active");
+        });
+
+        // Interactive Blood Group Compatibility Reference
+        const compatMap = {
+            "O-": { title: "O- (Universal Red Cell Donor)", donate: "All Blood Groups (O-, O+, A-, A+, B-, B+, AB-, AB+)", receive: "O- Only" },
+            "O+": { title: "O+ (Most Common Group)", donate: "O+, A+, B+, AB+", receive: "O+, O-" },
+            "A-": { title: "A- Blood Group", donate: "A-, A+, AB-, AB+", receive: "A-, O-" },
+            "A+": { title: "A+ Blood Group", donate: "A+, AB+", receive: "A+, A-, O+, O-" },
+            "B-": { title: "B- Blood Group", donate: "B-, B+, AB-, AB+", receive: "B-, O-" },
+            "B+": { title: "B+ Blood Group", donate: "B+, AB+", receive: "B+, B-, O+, O-" },
+            "AB-": { title: "AB- (Rare Donor Group)", donate: "AB-, AB+", receive: "AB-, A-, B-, O-" },
+            "AB+": { title: "AB+ (Universal Red Cell Recipient)", donate: "AB+ Only", receive: "All Blood Groups" }
+        };
+
+        document.querySelectorAll(".bg-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".bg-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                const info = compatMap[btn.dataset.group];
+                document.getElementById("groupTitle").textContent = info.title;
+                document.getElementById("donateTo").textContent = info.donate;
+                document.getElementById("receiveFrom").textContent = info.receive;
+            });
+        });
+    </script>
+</body>
+</html>

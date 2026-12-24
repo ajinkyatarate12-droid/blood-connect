@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Inventory &amp; Request Oversight — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>System Inventory &amp; Request Monitor</h1>
+        <p>Read-only oversight of reported blood bank stock and hospital requests.</p>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <h2 class="text-dark mb-2" style="font-size:1.1rem;">Reported Inventory Records</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Blood Bank</th><th>Group</th><th>Component</th><th>Available</th><th>Reserved</th><th>Expiry</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for i in inventory_items %}
+              <tr>
+                <td class="text-xs fw-600">{{ i.inventory_code }}</td>
+                <td class="text-sm">{{ i.blood_bank.institution_name }}</td>
+                <td><span class="blood-pill">{{ i.blood_group }}</span></td>
+                <td class="text-xs">{{ i.component_type }}</td>
+                <td class="fw-700">{{ i.available_units }}</td>
+                <td>{{ i.reserved_units }}</td>
+                <td class="text-xs">{{ i.expiry_date.strftime('%d %b %Y') }}</td>
+                <td><span class="badge {% if i.status == 'available' %}badge-green{% elif i.status == 'low_stock' %}badge-amber{% else %}badge-red{% endif %}">{{ i.status.replace('_',' ') | title }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="text-dark mb-2" style="font-size:1.1rem;">Recent Hospital Requests</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Ref</th><th>Hospital</th><th>Blood Bank</th><th>Group</th><th>Units</th><th>Level</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for r in blood_requests %}
+              <tr>
+                <td class="text-xs fw-600">{{ r.request_reference }}</td>
+                <td class="text-sm">{{ r.hospital.hospital_name if r.hospital else '—' }}</td>
+                <td class="text-xs text-muted">{{ r.blood_bank.institution_name if r.blood_bank else 'Level 2 Open' }}</td>
+                <td><span class="blood-pill">{{ r.blood_group }}</span></td>
+                <td>{{ r.units_required }}</td>
+                <td><span class="badge badge-slate">{{ r.level_used | upper }}</span></td>
+                <td><span class="badge badge-blue">{{ r.status }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

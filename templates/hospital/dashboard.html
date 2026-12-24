@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Hospital Dashboard — BloodConnect{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "components/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1>{{ hospital.hospital_name }}</h1>
+        <p>{{ hospital.locality }}, {{ hospital.city }} &bull; Ref: {{ hospital.registration_reference }}</p>
+      </div>
+      <div class="flex-gap">
+        <a href="{{ url_for('hospital.search') }}" class="btn btn-outline btn-sm">Smart Blood Search</a>
+        <a href="{{ url_for('hospital.create_request') }}" class="btn btn-primary btn-sm">+ Create Request</a>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Active Requests</div>
+          <div class="kpi-value">{{ stats.active }}</div>
+        </div>
+        <div class="kpi-icon"><i data-lucide="activity" width="22" height="22"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Pending Review</div>
+          <div class="kpi-value">{{ stats.pending }}</div>
+        </div>
+        <div class="kpi-icon kpi-icon-amber"><i data-lucide="clock" width="22" height="22"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Approved / Reserved</div>
+          <div class="kpi-value">{{ stats.approved }}</div>
+        </div>
+        <div class="kpi-icon kpi-icon-blue"><i data-lucide="bookmark-check" width="22" height="22"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Fulfilled</div>
+          <div class="kpi-value">{{ stats.fulfilled }}</div>
+        </div>
+        <div class="kpi-icon kpi-icon-green"><i data-lucide="check-circle-2" width="22" height="22"></i></div>
+      </div>
+    </div>
+
+    <div class="card mb-3 flex-between">
+      <div>
+        <div class="text-xs fw-700 text-muted" style="text-transform:uppercase;">Network Reported Availability</div>
+        <div class="text-dark" style="font-size:1.35rem; font-weight:800;">{{ total_available_inventory }} unit(s) reported across approved blood banks</div>
+      </div>
+      <a href="{{ url_for('hospital.search') }}" class="btn btn-primary">Run Two-Level Search</a>
+    </div>
+
+    <div class="card">
+      <div class="flex-between mb-2">
+        <h2 class="text-dark" style="font-size:1.08rem;">Recent Requests</h2>
+        <a href="{{ url_for('hospital.requests_list') }}" class="text-xs fw-600 text-red">Track All &rarr;</a>
+      </div>
+      {% if recent_requests %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Ref</th><th>Blood Group</th><th>Component</th><th>Units</th><th>Search Level</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for r in recent_requests %}
+                <tr>
+                  <td class="fw-600 text-dark text-xs">{{ r.request_reference }}</td>
+                  <td><span class="blood-pill">{{ r.blood_group }}</span></td>
+                  <td class="text-sm">{{ r.component_type }}</td>
+                  <td>{{ r.units_required }}</td>
+                  <td><span class="badge {% if r.level_used == 'level_2' %}badge-red{% else %}badge-slate{% endif %}">{{ r.level_used | upper }}</span></td>
+                  <td><span class="badge badge-blue">{{ r.status }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-sm text-muted">No blood requests submitted yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+<div class="sidebar-mobile-bar">
+  <span class="fw-700 text-dark">{{ current_user.role_label }} Portal</span>
+  <button type="button" id="sidebarToggle" class="btn btn-outline btn-sm" aria-expanded="false">
+    <i data-lucide="panel-left" width="16" height="16"></i> Menu
+  </button>
+</div>
+
+<aside id="dashboardSidebar" class="sidebar" aria-label="Portal Navigation">
+  <div class="sidebar-profile">
+    <div class="sidebar-role">{{ current_user.role_label }} Portal</div>
+    <div class="sidebar-name">{{ current_user.full_name }}</div>
+    <div class="sidebar-email">{{ current_user.email }}</div>
+  </div>
+
+  <ul class="sidebar-nav">
+    {% if current_user.role == 'donor' %}
+      <li><a href="{{ url_for('donor.dashboard') }}" class="sidebar-link {% if request.endpoint == 'donor.dashboard' %}active{% endif %}"><i data-lucide="layout-dashboard" width="18" height="18"></i> Overview</a></li>
+      <li><a href="{{ url_for('donor.profile') }}" class="sidebar-link {% if request.endpoint == 'donor.profile' %}active{% endif %}"><i data-lucide="user-circle" width="18" height="18"></i> Profile &amp; Availability</a></li>
+      <li><a href="{{ url_for('donor.requests_list') }}" class="sidebar-link {% if request.endpoint == 'donor.requests_list' %}active{% endif %}"><i data-lucide="heart-handshake" width="18" height="18"></i> Blood Requests</a></li>
+      <li><a href="{{ url_for('donor.donations') }}" class="sidebar-link {% if request.endpoint == 'donor.donations' %}active{% endif %}"><i data-lucide="clipboard-check" width="18" height="18"></i> Donation History</a></li>
+      <li><a href="{{ url_for('donor.lifecredits') }}" class="sidebar-link {% if request.endpoint == 'donor.lifecredits' %}active{% endif %}"><i data-lucide="award" width="18" height="18"></i> LifeCredits Wallet</a></li>
+    {% elif current_user.role == 'blood_bank' %}
+      <li><a href="{{ url_for('blood_bank.dashboard') }}" class="sidebar-link {% if request.endpoint == 'blood_bank.dashboard' %}active{% endif %}"><i data-lucide="layout-dashboard" width="18" height="18"></i> Overview</a></li>
+      <li><a href="{{ url_for('blood_bank.inventory') }}" class="sidebar-link {% if request.endpoint == 'blood_bank.inventory' %}active{% endif %}"><i data-lucide="droplets" width="18" height="18"></i> Inventory Management</a></li>
+      <li><a href="{{ url_for('blood_bank.donations') }}" class="sidebar-link {% if request.endpoint == 'blood_bank.donations' %}active{% endif %}"><i data-lucide="badge-check" width="18" height="18"></i> Verify Donations</a></li>
+      <li><a href="{{ url_for('blood_bank.requests_list') }}" class="sidebar-link {% if request.endpoint == 'blood_bank.requests_list' %}active{% endif %}"><i data-lucide="inbox" width="18" height="18"></i> Hospital Requests</a></li>
+    {% elif current_user.role == 'hospital' %}
+      <li><a href="{{ url_for('hospital.dashboard') }}" class="sidebar-link {% if request.endpoint == 'hospital.dashboard' %}active{% endif %}"><i data-lucide="layout-dashboard" width="18" height="18"></i> Overview</a></li>
+      <li><a href="{{ url_for('hospital.search') }}" class="sidebar-link {% if request.endpoint == 'hospital.search' %}active{% endif %}"><i data-lucide="search" width="18" height="18"></i> Smart Blood Search</a></li>
+      <li><a href="{{ url_for('hospital.create_request') }}" class="sidebar-link {% if request.endpoint == 'hospital.create_request' %}active{% endif %}"><i data-lucide="plus-circle" width="18" height="18"></i> Create Request</a></li>
+      <li><a href="{{ url_for('hospital.requests_list') }}" class="sidebar-link {% if request.endpoint == 'hospital.requests_list' %}active{% endif %}"><i data-lucide="list-checks" width="18" height="18"></i> Track Requests</a></li>
+    {% elif current_user.role == 'admin' %}
+      <li><a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}"><i data-lucide="bar-chart-3" width="18" height="18"></i> Analytics &amp; Overview</a></li>
+      <li><a href="{{ url_for('admin.institutions') }}" class="sidebar-link {% if request.endpoint == 'admin.institutions' %}active{% endif %}"><i data-lucide="building-2" width="18" height="18"></i> Institutions</a></li>
+      <li><a href="{{ url_for('admin.users') }}" class="sidebar-link {% if request.endpoint == 'admin.users' %}active{% endif %}"><i data-lucide="users" width="18" height="18"></i> User Management</a></li>
+      <li><a href="{{ url_for('admin.inventory') }}" class="sidebar-link {% if request.endpoint == 'admin.inventory' %}active{% endif %}"><i data-lucide="database" width="18" height="18"></i> Inventory &amp; Requests</a></li>
+      <li><a href="{{ url_for('admin.reports') }}" class="sidebar-link {% if request.endpoint == 'admin.reports' %}active{% endif %}"><i data-lucide="file-text" width="18" height="18"></i> Audit Logs &amp; Reports</a></li>
+    {% endif %}
+    <li><a href="{{ url_for('notifications.list_notifications') }}" class="sidebar-link {% if request.endpoint == 'notifications.list_notifications' %}active{% endif %}"><i data-lucide="bell" width="18" height="18"></i> Notifications {% if unread_notifications_count > 0 %}<span class="badge badge-red" style="margin-left:auto;">{{ unread_notifications_count }}</span>{% endif %}</a></li>
+  </ul>
+
+  <div class="sidebar-footer">
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline btn-sm btn-block">
+        <i data-lucide="log-out" width="16" height="16"></i> Sign Out
+      </button>
+    </form>
+  </div>
+</aside>

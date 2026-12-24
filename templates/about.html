@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}About Us — BloodConnect{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">About BloodConnect 2.0</span>
+      <h1>Built by VIT Pune First-Year IT Students</h1>
+      <p>An Engineering Design &amp; Innovation (EDI) software prototype created by a team of five students to streamline blood availability coordination.</p>
+    </div>
+
+    <div class="grid-3 mb-3">
+      <div class="card">
+        <div class="icon-box"><i data-lucide="alert-triangle" width="22" height="22"></i></div>
+        <h3 class="text-dark mb-1">Problem 1: Emergency Delays</h3>
+        <p class="text-sm text-muted">Families and hospitals struggle to locate available blood units quickly during urgent situations without a unified search layer.</p>
+      </div>
+      <div class="card">
+        <div class="icon-box"><i data-lucide="database" width="22" height="22"></i></div>
+        <h3 class="text-dark mb-1">Problem 2: Fragmented Inventory</h3>
+        <p class="text-sm text-muted">Blood banks track stock separately, making cross-institution availability visibility difficult to coordinate.</p>
+      </div>
+      <div class="card">
+        <div class="icon-box icon-box-green"><i data-lucide="award" width="22" height="22"></i></div>
+        <h3 class="text-dark mb-1">Problem 3: Donor Engagement</h3>
+        <p class="text-sm text-muted">Voluntary donors often lack clear appreciation records. LifeCredits provides non-monetary recognition certificates for verified donations.</p>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <h2 class="text-dark mb-2" style="font-size:1.3rem;">Safety, Ethics &amp; Scope</h2>
+      <div class="grid-2 text-sm text-muted">
+        <ul style="padding-left:1.25rem; display:flex; flex-direction:column; gap:0.5rem;">
+          <li>Physical blood collection, screening, storage, and distribution are performed exclusively by licensed blood banks.</li>
+          <li>Donation verification and inventory additions are deliberately separate steps—untested donations never become stock automatically.</li>
+          <li>No automatic blood group substitution or clinical transfusion compatibility matching is performed.</li>
+        </ul>
+        <ul style="padding-left:1.25rem; display:flex; flex-direction:column; gap:0.5rem;">
+          <li>Smart Two-Level Search uses transparent, explainable rule-based ranking—not black-box AI.</li>
+          <li>LifeCredits cannot be converted to cash, vouchers, discounts, or guaranteed blood supply.</li>
+          <li>All records in this repository are synthetic demonstration data ({{ stats.donors }} donors, {{ stats.blood_banks }} approved banks, {{ stats.hospitals }} approved hospitals).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
