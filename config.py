@@ -5,25 +5,37 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 
 
+def _normalize_database_url(raw_url: str | None) -> str:
+    """Return a SQLAlchemy-compatible database URL (SQLite locally, Postgres on Supabase/Render)."""
+    if not raw_url:
+        return f"sqlite:///{BASE_DIR / 'instance' / 'bloodconnect.db'}"
+    url = raw_url.strip()
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql://", 1)
+    return url
+
+
 class Config:
     """Base application configuration using environment variables."""
+
+    DEBUG = os.environ.get("FLASK_DEBUG", "0") == "1"
+    TESTING = False
 
     SECRET_KEY = os.environ.get(
         "SECRET_KEY", "dev-only-bloodconnect-secret-key-change-in-production"
     )
 
-    _db_url = os.environ.get("DATABASE_URL")
-    if _db_url:
-        if _db_url.startswith("postgres://"):
-            _db_url = _db_url.replace("postgres://", "postgresql://", 1)
-        SQLALCHEMY_DATABASE_URI = _db_url
-    else:
-        SQLALCHEMY_DATABASE_URI = f"sqlite:///{BASE_DIR / 'instance' / 'bloodconnect.db'}"
-
+    SQLALCHEMY_DATABASE_URI = _normalize_database_url(os.environ.get("DATABASE_URL"))
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_ENGINE_OPTIONS = {
+
+    _engine_options: dict = {
         "pool_pre_ping": True,
     }
+    if SQLALCHEMY_DATABASE_URI.startswith("postgresql://"):
+        _engine_options["pool_recycle"] = 300
+        if "sslmode=" not in SQLALCHEMY_DATABASE_URI:
+            _engine_options["connect_args"] = {"sslmode": "require"}
+    SQLALCHEMY_ENGINE_OPTIONS = _engine_options
 
     # Session & Cookie Security
     SESSION_COOKIE_HTTPONLY = True
@@ -52,8 +64,10 @@ class TestingConfig(Config):
     """Configuration used by automated pytest suite."""
 
     TESTING = True
+    DEBUG = False
     WTF_CSRF_ENABLED = False
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
     SECRET_KEY = "test-secret-key-bloodconnect"
     LOGIN_MAX_ATTEMPTS = 5
     LOGIN_LOCKOUT_SECONDS = 60

@@ -554,12 +554,19 @@ def seed_database() -> None:
 
 
 if __name__ == "__main__":
+    import os
+
     from app import create_app
 
     app = create_app()
     with app.app_context():
-        seed_database()
-        print("BloodConnect 2.0 demonstration database seeded successfully!")
-        print("Demo accounts (DO NOT use in production):")
-        for role, (email, password) in DEMO_CREDENTIALS.items():
-            print(f"  - {role:10s}: {email} / {password}")
+        db.create_all()
+        print("BloodConnect 2.0 database tables verified/created.")
+        if os.environ.get("SEED_DEMO_DATA", "1") == "1":
+            seed_database()
+            print("BloodConnect 2.0 demonstration database seeded successfully!")
+            print("Demo accounts (DO NOT use in production):")
+            for role, (email, password) in DEMO_CREDENTIALS.items():
+                print(f"  - {role:10s}: {email} / {password}")
+        else:
+            print("SEED_DEMO_DATA=0 -> skipped demo data seeding.")

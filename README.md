@@ -229,17 +229,34 @@ Test coverage includes:
 
 ---
 
-## 9. Deployment Notes (GitHub Pages Limitation)
+## 9. Deployment Guide (Free Render + Supabase PostgreSQL)
 
-**Important:** **GitHub Pages** only hosts static HTML/CSS/JavaScript files and **cannot execute a Python Flask backend or SQLite database**.
+**Important:** **GitHub Pages** only hosts static HTML/CSS/JavaScript files and **cannot execute a Python Flask backend or database**.
 
-To deploy BloodConnect 2.0 dynamically online, use a Python-compatible hosting platform such as:
-- **Render** (with Gunicorn: `gunicorn "app:create_app()"`)
-- **Railway**
-- **PythonAnywhere**
-- **Fly.io**
+BloodConnect 2.0 supports **SQLite locally** (default when `DATABASE_URL` is unset) and **PostgreSQL on Supabase** (automatically enabled when `DATABASE_URL` is set, with SSL enforced).
 
-Always set strong environment variables (`SECRET_KEY`, `SESSION_COOKIE_SECURE=1`, `FLASK_DEBUG=0`) and never commit `.env` or `instance/bloodconnect.db` to GitHub.
+### Step 1: Create a Free Supabase Database
+1. Sign up at [supabase.com](https://supabase.com) and create a new project.
+2. Click **Connect** → choose **Session pooler** (recommended IPv4 URL for Render's free tier, port `5432`) and copy the URI.
+3. Replace `[YOUR-PASSWORD]` with your Supabase database password (URL-encode special characters like `@`, `#`, `:`).
+
+### Step 2: Deploy on Render
+1. Push your latest commits to GitHub (`.env` and `instance/bloodconnect.db` are ignored by `.gitignore`).
+2. Create a **New Web Service** on [render.com](https://render.com) connected to your GitHub repo.
+3. Verify these exact settings:
+   - **Root Directory:** *(leave **blank** — `requirements.txt` is in the repository root!)*
+   - **Runtime:** Python 3 (`3.11.11`, pinned in `.python-version` and `render.yaml`)
+   - **Build Command:** `pip install --upgrade pip && pip install -r requirements.txt`
+   - **Start Command:** `python seed.py && gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120`
+4. Add **Environment Variables**:
+   - `SECRET_KEY` = *(long random string)*
+   - `DATABASE_URL` = *(your Supabase Session Pooler URI with `sslmode=require`)*
+   - `FLASK_DEBUG` = `0`
+   - `SESSION_COOKIE_SECURE` = `1`
+   - `SEED_DEMO_DATA` = `1` *(set to `0` if you only want empty tables created)*
+5. Click **Create Web Service**. Tables are automatically created via `db.create_all()` on startup (or manually via `flask init-db`).
+
+> Always keep `.env`, passwords, and database files out of GitHub.
 
 ---
 

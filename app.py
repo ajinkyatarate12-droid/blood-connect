@@ -6,11 +6,11 @@ from dotenv import load_dotenv
 from flask import Flask, render_template
 from flask_login import current_user
 
+load_dotenv()
+
 from config import Config
 from extensions import csrf, db, login_manager
 from services.notification_service import get_unread_count
-
-load_dotenv()
 
 
 def create_app(config_class=Config) -> Flask:
@@ -83,7 +83,12 @@ def create_app(config_class=Config) -> Flask:
         db.session.rollback()
         return render_template("errors/500.html"), 500
 
-    # CLI command for initializing & seeding demo database
+    # CLI commands for initializing tables & seeding demo database (SQLite or Supabase Postgres)
+    @app.cli.command("init-db")
+    def init_db_command():
+        db.create_all()
+        print("BloodConnect 2.0 database tables initialized.")
+
     @app.cli.command("seed")
     def seed_command():
         from seed import seed_database

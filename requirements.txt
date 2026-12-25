@@ -1,8 +1,23 @@
+# Core Web Framework
 Flask>=3.1.0
+Werkzeug>=3.1.0
+Jinja2>=3.1.6
+
+# Database & ORM (SQLite local + Supabase PostgreSQL production)
 Flask-SQLAlchemy>=3.1.1
+SQLAlchemy>=2.0.36
+psycopg2-binary>=2.9.10
+
+# Authentication, Forms & CSRF Security
 Flask-Login>=0.6.3
 Flask-WTF>=1.2.2
 WTForms>=3.1.2
+
+# Environment Configuration
 python-dotenv>=1.0.1
+
+# Production WSGI Server (Render)
 gunicorn>=22.0.0
+
+# Automated Testing
 pytest>=8.3.0
